@@ -37,9 +37,16 @@ This project implements a One-Class Classification system for anomaly detection,
 ## Usage
 
 ### Running the Application
-To start the web application:
+To start the web application reliably (bypassing potential pyenv issues):
+
+**Option 1: Using the helper script (Recommended)**
 ```bash
-python src/app/main.py
+./run.sh
+```
+
+**Option 2: Direct execution**
+```bash
+./venv/bin/python src/app/main.py
 ```
 
 ### ML Pipeline

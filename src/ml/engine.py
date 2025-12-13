@@ -162,7 +162,7 @@ class OneClassModel:
             
             # CONSISTENCY: Apply same smoothing as predict
             dist_map = np.array(dist_list).reshape(H, W)
-            dist_map = gaussian_filter(dist_map, sigma=1.4)
+            dist_map = gaussian_filter(dist_map, sigma=1.1)
             max_scores.append(np.max(dist_map))
             
         self.max_score = np.max(max_scores)
@@ -208,7 +208,7 @@ class OneClassModel:
         
         # Upsample to original image size (e.g., 224x224)
         # We can use scipy zoom or cv2 resize
-        dist_map = gaussian_filter(dist_map, sigma=1.4) # Smooth it (Sigma 1.4)
+        dist_map = gaussian_filter(dist_map, sigma=1.1) # Smooth it (Sigma 1.1)
         
         score = np.max(dist_map)
         return score, dist_map

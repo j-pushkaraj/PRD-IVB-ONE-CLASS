@@ -168,14 +168,33 @@ def predict():
         # 4. Overlay
         overlay = cv2.addWeighted(img_orig, 0.6, heatmap, 0.4, 0)
         
+        # Dynamic Threshold (Fixed)
+        threshold = state.model.max_score if state.model.max_score else 15.0
+        # Add a safety margin (e.g., 20% tolerance)
+        threshold = threshold * 1.2
+        
+        # 5. Defect Localization (Contours)
+        # Resize anomaly map to original image size for contour finding
+        anomaly_map_resized = cv2.resize(anomaly_map, (img_orig.shape[1], img_orig.shape[0]))
+        
+        # Create binary mask for defects
+        defect_mask = (anomaly_map_resized > threshold).astype(np.uint8) * 255
+        
+        # Find contours
+        contours, _ = cv2.findContours(defect_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        
+        # Draw contours on the overlay
+        # Draw Red Bounding Boxes for significant defects
+        for cnt in contours:
+            area = cv2.contourArea(cnt)
+            if area > 10: # Filter small noise
+                x, y, w, h = cv2.boundingRect(cnt)
+                cv2.rectangle(overlay, (x, y), (x+w, y+h), (255, 0, 0), 2) # Red Box (RGB)
+                cv2.putText(overlay, "Defect", (x, y-5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 1)
+
         res_filename = f"result_{file.filename}"
         res_path = os.path.join(RESULTS_FOLDER, res_filename)
         cv2.imwrite(res_path, cv2.cvtColor(overlay, cv2.COLOR_RGB2BGR))
-        
-        # Dynamic Threshold (Fixed)
-        threshold = state.model.max_score if state.model.max_score else 15.0
-        # Add a safety margin (e.g., 300% tolerance) to avoid False Positives on slight variations
-        threshold = threshold * 4.0
         
         print(f"DEBUG: Image Score={score:.4f}, Threshold={threshold:.4f} (Base={state.model.max_score:.4f})")
     
