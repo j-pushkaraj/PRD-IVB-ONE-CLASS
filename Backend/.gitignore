@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+env/
+.env
+
+# MacOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project Data & Models
+data/
+models/
+*.pth
+*.onnx
+*.tflite
+output/
+logs/
+
+# IDEs
+.vscode/
+.idea/
