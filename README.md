@@ -20,35 +20,6 @@ The model is trained using **only good / normal images** and detects defects in 
 
 ---
 
-## 🗂️ Project Structure
-
-PRD-IVB-ONE-CLASS/
-│
-├── Backend/
-│ ├── app/
-│ │ └── main.py
-│ ├── ml/
-│ │ ├── engine.py
-│ │ ├── depth.py
-│ │ ├── preprocessing.py
-│ │ └── utils.py
-│ ├── data/
-│ │ ├── train/
-│ │ └── results/
-│ ├── models/
-│ │ └── one_class_model.pkl
-│ ├── requirements.txt
-│ └── venv/
-│
-├── Frontend/
-│ ├── src/
-│ │ ├── components/
-│ │ ├── pages/
-│ │ ├── App.jsx
-│ │ └── main.jsx
-│ ├── index.html
-│ ├── package.json
-
 
 ---
 
@@ -119,3 +90,35 @@ http://localhost:5173
 │ └── tailwind.config.js
 │
 └── README.md
+
+
+## 🗂️ Project Structure
+
+PRD-IVB-ONE-CLASS/
+│
+├── Backend/
+│ ├── app/
+│ │ └── main.py
+│ ├── ml/
+│ │ ├── engine.py
+│ │ ├── depth.py
+│ │ ├── preprocessing.py
+│ │ └── utils.py
+│ ├── data/
+│ │ ├── train/
+│ │ └── results/
+│ ├── models/
+│ │ └── one_class_model.pkl
+│ ├── requirements.txt
+│ └── venv/
+│
+├── Frontend/
+│ ├── src/
+│ │ ├── components/
+│ │ ├── pages/
+│ │ ├── App.jsx
+│ │ └── main.jsx
+│ ├── index.html
+│ ├── package.json
+
+
