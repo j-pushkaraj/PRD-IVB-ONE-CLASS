@@ -12,11 +12,9 @@ tf-keras
 onnx-graphsurgeon
 onnxscript
 psutil
-# ai-edge-litert
 onnx-tf
 onnxruntime
 flask
 flask-cors
-# gevent
 scipy
 timm

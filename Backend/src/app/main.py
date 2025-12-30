@@ -245,3 +245,215 @@ def serve_results(filename):
 # --------------------------------------------------
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000, debug=True)
+
+
+
+
+
+
+# Raspberry Pi compatible LITE backend with Depth toggle
+# from flask import Flask, request, jsonify, send_from_directory
+# from flask_cors import CORS
+# import os
+# import cv2
+# import numpy as np
+# import torch
+# import sys
+# import os
+
+# CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+# SRC_DIR = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
+
+# if SRC_DIR not in sys.path:
+#     sys.path.insert(0, SRC_DIR)
+
+# from ml.engine import OneClassModel
+# from ml.preprocessing import Preprocessor
+# from ml.depth import DepthEstimator
+
+# # ----------------------------
+# # Raspberry Pi safety
+# # ----------------------------
+# torch.set_num_threads(2)
+
+# # ----------------------------
+# # App setup
+# # ----------------------------
+# app = Flask(__name__, template_folder="templates")
+# CORS(app)
+
+# BASE_DIR = os.getcwd()
+# DATA_DIR = os.path.join(BASE_DIR, "data")
+# TRAIN_DIR = os.path.join(DATA_DIR, "train")
+# RESULTS_DIR = os.path.join(DATA_DIR, "results")
+# MODELS_DIR = os.path.join(BASE_DIR, "models")
+
+# os.makedirs(TRAIN_DIR, exist_ok=True)
+# os.makedirs(RESULTS_DIR, exist_ok=True)
+# os.makedirs(MODELS_DIR, exist_ok=True)
+
+# MODEL_PATH = os.path.join(MODELS_DIR, "one_class_model.pkl")
+
+# # ----------------------------
+# # Depth toggle (DEFAULT OFF)
+# # ----------------------------
+# ENABLE_DEPTH = False
+
+# # ----------------------------
+# # App state
+# # ----------------------------
+# pre = Preprocessor()
+# model = OneClassModel()
+# depth = DepthEstimator(device="cpu", enabled=ENABLE_DEPTH)
+
+# if os.path.exists(MODEL_PATH):
+#     model.load(MODEL_PATH)
+
+# # ----------------------------
+# # Routes
+# # ----------------------------
+# @app.route("/status")
+# def status():
+#     return jsonify({
+#         "status": "ready",
+#         "model_loaded": model.mean is not None,
+#         "depth_enabled": ENABLE_DEPTH
+#     })
+
+
+# # ----------------------------
+# # Toggle depth ON / OFF
+# # ----------------------------
+# @app.route("/config/depth", methods=["POST"])
+# def toggle_depth():
+#     global ENABLE_DEPTH, depth
+
+#     data = request.get_json(force=True)
+#     ENABLE_DEPTH = bool(data.get("enabled", False))
+
+#     depth = DepthEstimator(device="cpu", enabled=ENABLE_DEPTH)
+
+#     print(f"[INFO] Depth enabled: {ENABLE_DEPTH}")
+
+#     return jsonify({
+#         "depth_enabled": ENABLE_DEPTH
+#     })
+
+
+# # ----------------------------
+# # Upload training images
+# # ----------------------------
+# @app.route("/upload_train", methods=["POST"])
+# def upload_train():
+#     for f in os.listdir(TRAIN_DIR):
+#         os.remove(os.path.join(TRAIN_DIR, f))
+
+#     files = request.files.getlist("files")
+#     for f in files:
+#         f.save(os.path.join(TRAIN_DIR, f.filename))
+
+#     return jsonify({"uploaded": len(files)})
+
+
+# # ----------------------------
+# # Train model
+# # ----------------------------
+# @app.route("/train", methods=["POST"])
+# def train():
+#     imgs = []
+
+#     for f in os.listdir(TRAIN_DIR):
+#         img = pre.process(os.path.join(TRAIN_DIR, f))
+#         img = img.astype(np.float32) / 255.0
+#         img = img.transpose(2, 0, 1)
+#         imgs.append(torch.from_numpy(img))
+
+#     if len(imgs) < 2:
+#         return jsonify({"error": "Need at least 2 images"}), 400
+
+#     loader = torch.utils.data.DataLoader(
+#         torch.stack(imgs),
+#         batch_size=2,
+#         shuffle=False
+#     )
+
+#     model.train(loader)
+#     model.save(MODEL_PATH)
+
+#     return jsonify({"threshold": float(model.max_score)})
+
+
+# # ----------------------------
+# # Predict
+# # ----------------------------
+# @app.route("/predict", methods=["POST"])
+# def predict():
+#     file = request.files.get("file")
+#     if not file:
+#         return jsonify({"error": "No file uploaded"}), 400
+
+#     # ---------- Paths ----------
+#     input_path = os.path.join(RESULTS_DIR, "original.jpg")
+#     heatmap_path = os.path.join(RESULTS_DIR, "heatmap.jpg")
+#     depth_path = os.path.join(RESULTS_DIR, "depth.jpg")
+#     result_path = os.path.join(RESULTS_DIR, "result.jpg")
+
+#     file.save(input_path)
+
+#     # ---------- Original ----------
+#     img = pre.process(input_path)
+
+#     img_t = torch.from_numpy(
+#         img.astype(np.float32) / 255.0
+#     ).permute(2, 0, 1).unsqueeze(0)
+
+#     # ---------- PaDiM ----------
+#     score, amap = model.predict(img_t)
+
+#     amap_norm = (amap - amap.min()) / (amap.max() + 1e-8)
+
+#     heat = cv2.applyColorMap(
+#         (amap_norm * 255).astype(np.uint8),
+#         cv2.COLORMAP_JET
+#     )
+#     heat = cv2.resize(heat, (img.shape[1], img.shape[0]))
+#     cv2.imwrite(heatmap_path, heat)
+
+#     # ---------- Depth (SAFE FALLBACK) ----------
+#     depth_map = depth.estimate(img)
+#     depth_norm = (depth_map - depth_map.min()) / (depth_map.max() + 1e-8)
+#     depth_img = cv2.applyColorMap(
+#         (depth_norm * 255).astype(np.uint8),
+#         cv2.COLORMAP_MAGMA
+#     )
+#     cv2.imwrite(depth_path, depth_img)
+
+#     # ---------- Final Overlay ----------
+#     result = cv2.addWeighted(img, 0.6, heat, 0.4, 0)
+#     cv2.imwrite(result_path, result)
+
+#     # ---------- Response ----------
+#     return jsonify({
+#         "status": "GOOD" if score < model.max_score * 1.2 else "DEFECT",
+#         "score": float(score),
+
+#         "original_url": "/results/original.jpg",
+#         "depth_url": "/results/depth.jpg",
+#         "heatmap_url": "/results/heatmap.jpg",
+#         "image_url": "/results/result.jpg"
+#     })
+
+
+# # ----------------------------
+# # Serve result images
+# # ----------------------------
+# @app.route("/results/<name>")
+# def results(name):
+#     return send_from_directory(RESULTS_DIR, name)
+
+
+# # ----------------------------
+# # Run
+# # ----------------------------
+# if __name__ == "__main__":
+#     app.run(host="0.0.0.0", port=8000)
