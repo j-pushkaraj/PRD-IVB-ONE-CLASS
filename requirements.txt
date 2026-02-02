@@ -1,0 +1,10 @@
+Flask==3.0.0
+numpy
+scikit-learn
+pillow
+torch
+torchvision
+anomalib
+opencv-python
+requests
+werkzeug

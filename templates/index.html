@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anomaly Detection Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Anomaly Detection Hub</h1>
+            <p class="text-gray-500 mt-2">Manage training, testing, and deployment for Edge AI</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <!-- Ingestion & Training Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-xl font-semibold mb-4 text-indigo-600">1. Data & Training</h2>
+
+                <div class="mb-6">
+                    <p class="text-sm text-gray-600 mb-2">Status: <span id="connection-status"
+                            class="font-medium text-gray-900">Waiting for Pi...</span></p>
+                    <button id="accept-btn"
+                        class="w-full bg-gray-100 text-gray-700 font-medium py-2 px-4 rounded-lg hover:bg-gray-200 transition">
+                        Accept Request from Pi
+                    </button>
+
+                    <div class="relative flex py-3 items-center">
+                        <div class="flex-grow border-t border-gray-200"></div>
+                        <span class="flex-shrink-0 mx-4 text-gray-400 text-xs">OR</span>
+                        <div class="flex-grow border-t border-gray-200"></div>
+                    </div>
+
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload from Laptop</label>
+                    <div class="flex gap-2">
+                        <input type="file" id="laptop-upload" multiple
+                            class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                        <button id="upload-btn"
+                            class="bg-indigo-100 text-indigo-700 px-3 rounded-lg hover:bg-indigo-200 transition text-sm font-medium">
+                            Upload
+                        </button>
+                    </div>
+
+                    <p id="upload-status" class="text-xs text-gray-400 mt-3">No images received yet.</p>
+                </div>
+
+                <div class="border-t border-gray-100 pt-6">
+                    <button id="train-btn"
+                        class="w-full bg-indigo-600 text-white font-medium py-3 px-4 rounded-lg hover:bg-indigo-700 transition shadow-sm mb-4">
+                        Start Training
+                    </button>
+
+                    <!-- Progress Bar (Hidden by default) -->
+                    <div id="training-progress" class="hidden">
+                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                            <span>Training Model...</span>
+                            <span id="train-time">00:00</span>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-2.5">
+                            <div class="bg-indigo-600 h-2.5 rounded-full animate-pulse" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testing & Tuning Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-xl font-semibold mb-4 text-indigo-600">2. Validation & Tuning</h2>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Test Local Image</label>
+                    <input type="file" id="test-upload"
+                        class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                    <button id="test-btn"
+                        class="mt-3 w-full border border-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg hover:bg-gray-50 transition">
+                        Run Inference
+                    </button>
+                </div>
+
+                <div id="test-result" class="hidden p-4 bg-gray-50 rounded-lg border border-gray-100">
+                    <p class="text-sm font-medium">Result: <span id="result-label">---</span></p>
+                    <p class="text-xs text-gray-500">Score: <span id="result-score">---</span></p>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-100">
+                    <h3 class="text-sm font-medium text-gray-900 mb-2">Hyperparameters (Outlier Fraction)</h3>
+                    <div class="flex items-center gap-4">
+                        <label class="text-xs text-gray-500">Low</label>
+                        <input type="range" id="sensitivity-input" min="1" max="50" value="10"
+                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        <label class="text-xs text-gray-500">High</label>
+                        <span id="sensitivity-value" class="text-xs font-bold w-6">10</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deployment Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:col-span-2">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-semibold text-indigo-600">3. Deployment</h2>
+                        <p class="text-sm text-gray-500">Transfer ready model to edge device</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <input type="text" id="pi-ip" placeholder="Pi IP Address"
+                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button id="deploy-btn"
+                            class="bg-green-600 text-white font-medium py-2 px-6 rounded-lg hover:bg-green-700 transition shadow-sm">
+                            Confirm & Transfer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Interactivity Script -->
+    <script>
+        // DOM Elements
+        const trainBtn = document.getElementById('train-btn');
+        const progressDiv = document.getElementById('training-progress');
+        const progressBar = progressDiv.querySelector('.bg-indigo-600');
+        const trainTime = document.getElementById('train-time');
+
+        const testBtn = document.getElementById('test-btn');
+        const testInput = document.getElementById('test-upload');
+        const testResult = document.getElementById('test-result');
+
+        const sensitivityInput = document.getElementById('sensitivity-input');
+        const sensitivityValue = document.getElementById('sensitivity-value');
+
+        const deployBtn = document.getElementById('deploy-btn');
+        const piIpInput = document.getElementById('pi-ip');
+
+        // State Polling
+        let pollInterval = null;
+
+        // Hyperparameter UI
+        sensitivityInput.addEventListener('input', (e) => {
+            sensitivityValue.innerText = e.target.value;
+        });
+
+        // 1. Training Logic with Polling
+        trainBtn.addEventListener('click', async () => {
+            trainBtn.disabled = true;
+            trainBtn.innerText = "Starting...";
+            progressDiv.classList.remove('hidden');
+
+            // Get Hyperparameters
+            // Map 1-100 to nu 0.01 - 0.5 (Higher slider = cleaner data assumption? Or opposite?)
+            // Let's say Higher Sensitivity = Detect MORE anomalies -> stricter boundary -> lower nu?
+            // Actually usually nu is "fraction of outliers".
+            // If we want to capture ALL variations as normal (low sensitivity to anomalies), we allow high nu?
+            // Let's stick to standard: nu = fraction of errors.
+            // Slider (0.01 to 0.5). Default 0.1
+            const sliderVal = parseInt(sensitivityInput.value);
+            // Mapping: 0 -> 0.5 (Loose), 100 -> 0.01 (Strict/Sensitive)
+            // Let's just pass raw for now and let backend handle or user experiment.
+            // Let's make it direct: "Contamination Estimation"
+            const nu = sliderVal / 200.0 + 0.001; // 1 -> 0.006, 100 -> 0.5
+
+            const params = {
+                nu: nu,
+                gamma: 'scale'
+            };
+
+            try {
+                const res = await fetch('/train', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ params })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    startPolling();
+                } else {
+                    alert("Error: " + data.message);
+                    trainBtn.disabled = false;
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Failed to start training");
+                trainBtn.disabled = false;
+            }
+        });
+
+        function startPolling() {
+            pollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch('/status');
+                    const state = await res.json();
+
+                    // Update UI
+                    trainTime.innerText = state.status;
+                    progressBar.style.width = state.progress + "%";
+
+                    if (!state.is_training && state.progress === 100) {
+                        clearInterval(pollInterval);
+                        trainBtn.innerText = "Training Complete";
+                        trainBtn.classList.remove('bg-indigo-600');
+                        trainBtn.classList.add('bg-green-600');
+                        setTimeout(() => {
+                            trainBtn.disabled = false;
+                            trainBtn.innerText = "Start Training";
+                            trainBtn.classList.add('bg-indigo-600');
+                            trainBtn.classList.remove('bg-green-600');
+                        }, 3000);
+                    } else if (!state.is_training && state.status.startsWith("Error")) {
+                        clearInterval(pollInterval);
+                        alert(state.status);
+                        trainBtn.disabled = false;
+                        trainBtn.innerText = "Start Training";
+                    }
+                } catch (e) {
+                    console.error("Polling error", e);
+                }
+            }, 1000);
+        }
+
+        // 2. Testing Logic
+        testBtn.addEventListener('click', async () => {
+            if (testInput.files.length === 0) return alert("Select file first");
+
+            const formData = new FormData();
+            formData.append('image', testInput.files[0]);
+
+            testBtn.disabled = true;
+            testBtn.innerText = "Analyzing...";
+
+            try {
+                const res = await fetch('/test', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.error) {
+                    alert("Backend Error: " + data.error);
+                    return;
+                }
+
+                testResult.classList.remove('hidden');
+                const label = document.getElementById('result-label');
+                const scoreSpan = document.getElementById('result-score');
+
+                if (data.is_anomaly) {
+                    label.innerText = "DEFECT DETECTED";
+                    label.className = "text-red-600 font-bold text-lg";
+                    testResult.className = "p-4 bg-red-50 rounded-lg border border-red-100 mt-4";
+                } else {
+                    label.innerText = "NORMAL";
+                    label.className = "text-green-600 font-bold text-lg";
+                    testResult.className = "p-4 bg-green-50 rounded-lg border border-green-100 mt-4";
+                }
+
+                scoreSpan.innerText = data.score.toFixed(4);
+
+                // Show Heatmap if available
+                const existingImg = document.getElementById('heatmap-img');
+                if (existingImg) existingImg.remove();
+
+                if (data.heatmap_url) {
+                    const img = document.createElement('img');
+                    img.src = data.heatmap_url + "?t=" + new Date().getTime(); // Avoid cache
+                    img.id = 'heatmap-img';
+                    img.className = "mt-3 w-full rounded-lg border border-gray-200";
+                    testResult.appendChild(img);
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Inference Error");
+            } finally {
+                testBtn.disabled = false;
+                testBtn.innerText = "Run Inference";
+            }
+        });
+
+        // 3. Deployment Logic
+        deployBtn.addEventListener('click', async () => {
+            const ip = piIpInput.value;
+            if (!ip) return alert("Please enter Pi IP Address");
+
+            deployBtn.disabled = true;
+            deployBtn.innerText = "Sending...";
+
+            try {
+                const res = await fetch('/deploy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pi_ip: ip })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert("Success: " + data.message);
+                } else {
+                    alert("Error: " + data.error);
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Failed to connect to Pi");
+            } finally {
+                deployBtn.disabled = false;
+                deployBtn.innerText = "Confirm & Transfer";
+            }
+        });
+
+        // 4. Accept Request Mock
+        const acceptBtn = document.getElementById('accept-btn');
+        acceptBtn.addEventListener('click', () => {
+            document.getElementById('connection-status').innerText = "Listening for incoming data...";
+            document.getElementById('connection-status').className = "font-medium text-green-600 animate-pulse";
+            alert("System is now ready to receive images via /upload_images endpoint.");
+        });
+
+        // 5. Laptop Upload Handler
+        const uploadBtn = document.getElementById('upload-btn');
+        const laptopInput = document.getElementById('laptop-upload');
+        const uploadStatus = document.getElementById('upload-status');
+
+        uploadBtn.addEventListener('click', async () => {
+            if (laptopInput.files.length === 0) return alert("Select files first");
+
+            const formData = new FormData();
+            for (let i = 0; i < laptopInput.files.length; i++) {
+                formData.append('files', laptopInput.files[i]);
+            }
+
+            uploadBtn.disabled = true;
+            uploadBtn.innerText = "Uploading...";
+
+            try {
+                const res = await fetch('/upload_images', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    uploadStatus.innerText = `${data.count} images uploaded successfully. Ready to train.`;
+                    uploadStatus.className = "text-xs text-green-600 mt-3 font-medium";
+                    // Clear input
+                    laptopInput.value = '';
+                } else {
+                    uploadStatus.innerText = "Error: " + data.error;
+                    uploadStatus.className = "text-xs text-red-500 mt-3";
+                }
+            } catch (e) {
+                console.error(e);
+                uploadStatus.innerText = "Upload Failed";
+                uploadStatus.className = "text-xs text-red-500 mt-3";
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.innerText = "Upload";
+            }
+        });
+    </script>
+</body>
+
+</html>
