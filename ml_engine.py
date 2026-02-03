@@ -9,12 +9,62 @@ from PIL import Image
 from sklearn.neighbors import NearestNeighbors
 from scipy.ndimage import gaussian_filter
 
+# =========================================================
+# USER ADDED: IMAGE QUALITY & ALIGNMENT TOOLS
+# =========================================================
+def image_quality_ok(img, blur_thresh=80):
+    """Checks if image is too blurry."""
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    blur = cv2.Laplacian(gray, cv2.CV_64F).var()
+    return blur > blur_thresh
+
+def align_to_reference(img, ref):
+    """Aligns image to a reference using ORB features & Homography."""
+    g1 = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    g2 = cv2.cvtColor(ref, cv2.COLOR_BGR2GRAY)
+
+    orb = cv2.ORB_create(5000)
+    k1, d1 = orb.detectAndCompute(g1, None)
+    k2, d2 = orb.detectAndCompute(g2, None)
+
+    if d1 is None or d2 is None: return None, False
+
+    bf = cv2.BFMatcher(cv2.NORM_HAMMING)
+    matches = bf.knnMatch(d1, d2, k=2)
+
+    good = []
+    for m, n in matches:
+        if m.distance < 0.75 * n.distance:
+            good.append(m)
+
+    if len(good) < 20: return None, False
+
+    src = np.float32([k1[m.queryIdx].pt for m in good]).reshape(-1, 1, 2)
+    dst = np.float32([k2[m.trainIdx].pt for m in good]).reshape(-1, 1, 2)
+
+    H, _ = cv2.findHomography(src, dst, cv2.RANSAC, 5.0)
+    if H is None: return None, False
+
+    aligned = cv2.warpPerspective(img, H, (ref.shape[1], ref.shape[0]))
+    return aligned, True
+
+def cad_compare(aligned_img, cad_edge, threshold=500):
+    """Compares edge map of aligned image to CAD drawing."""
+    gray = cv2.cvtColor(aligned_img, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(gray, 80, 160)
+    diff = cv2.absdiff(edges, cad_edge)
+    score = np.sum(diff > 0)
+    return score < threshold, score
+
+# =========================================================
+# CORE ML ENGINE (RESTORED & OPTIMIZED FOR FEW-SHOT)
+# =========================================================
 class AnomalyDetector:
     def __init__(self, model_path=None):
         self.memory_bank = None
         self.threshold = 5.0
         
-        # Device Selection (Supports MPS for Mac)
+        # Device Selection
         if torch.backends.mps.is_available():
              self.device = torch.device('mps')
         elif torch.cuda.is_available():
@@ -22,12 +72,12 @@ class AnomalyDetector:
         else:
              self.device = torch.device('cpu')
         
-        # Upgrade: Wide ResNet 101-2
+        # Backbone (Wide ResNet 101)
         self.backbone = models.wide_resnet101_2(weights=models.Wide_ResNet101_2_Weights.IMAGENET1K_V1)
         self.backbone.to(self.device)
         self.backbone.eval()
         
-        # Hooks
+        # Feature Hooks
         self.features = {}
         def get_hook(name):
             def hook(model, input, output):
@@ -37,22 +87,27 @@ class AnomalyDetector:
         self.backbone.layer2.register_forward_hook(get_hook('layer2'))
         self.backbone.layer3.register_forward_hook(get_hook('layer3'))
         
-        # Transform (High Resolution 320x320)
+        # Standard Transform
         self.transform = transforms.Compose([
             transforms.Resize((320, 320)),
             transforms.ToTensor(),
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ])
         
-        # Heavy Augmentation (Updated with Perspective & Shear)
+        # HYPER-AUGMENTATION (Required for 10-12 Image Goal)
+        # This allows learning "invariance" from very few samples
         self.augment_transform = transforms.Compose([
             transforms.Resize((320, 320)),
-            transforms.RandomRotation(degrees=20, fill=0),
+            transforms.RandomRotation(degrees=45, fill=0),
             transforms.RandomHorizontalFlip(p=0.5),
-            transforms.RandomPerspective(distortion_scale=0.1, p=0.3), # Robustness to angle
-            transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.05),
-            transforms.RandomAffine(degrees=0, translate=(0.05, 0.05), shear=10), # Shear for robustness
+            transforms.RandomVerticalFlip(p=0.2), 
+            transforms.RandomPerspective(distortion_scale=0.2, p=0.4),
+            transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.3, hue=0.1),
+            transforms.RandomAffine(degrees=0, translate=(0.1, 0.1), scale=(0.9, 1.1), shear=15),
+            transforms.RandomGrayscale(p=0.1),
+            transforms.GaussianBlur(kernel_size=(5, 9), sigma=(0.1, 5)),
             transforms.ToTensor(),
+            transforms.Lambda(lambda x: x + 0.01 * torch.randn_like(x) if torch.rand(1).item() < 0.5 else x),
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ])
 
@@ -60,7 +115,7 @@ class AnomalyDetector:
             self.load_model(model_path)
 
     def _embed(self, img, augment=False):
-        """Extract patches. Returns: patches, (H, W, C)"""
+        """Extract features from image."""
         img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
         pil_img = Image.fromarray(img_rgb)
         
@@ -73,7 +128,6 @@ class AnomalyDetector:
         f2 = self.features['layer2']
         f3 = self.features['layer3'] 
         
-        # Resize f3 to match f2
         f3_resized = torch.nn.functional.interpolate(f3, size=f2.shape[-2:], mode='bilinear', align_corners=False)
         features = torch.cat([f2, f3_resized], dim=1) 
         
@@ -83,12 +137,8 @@ class AnomalyDetector:
 
     def _calculate_score(self, img):
         patches, (h, w, c) = self._embed(img, augment=False)
-        # Using 3 neighbors for robustness
         distances, _ = self.nn.kneighbors(patches)
-        # Mean distance to k neighbors
         score_map = distances.mean(axis=1).reshape(h, w)
-        
-        # Resize Heatmap to 320x320
         heatmap = cv2.resize(score_map, (320, 320))
         heatmap = gaussian_filter(heatmap, sigma=4)
         return heatmap
@@ -99,7 +149,9 @@ class AnomalyDetector:
         
         all_patches = []
         valid_extensions = {'.jpg', '.jpeg', '.png', '.bmp'}
-        AUGMENTATIONS_PER_IMAGE = 10
+        
+        # CRITICAL: 50x Augmentation for Few-Shot Learning
+        AUGMENTATIONS_PER_IMAGE = 50
         
         count = 0
         images = []
@@ -109,24 +161,27 @@ class AnomalyDetector:
                     path = os.path.join(root, file)
                     img = cv2.imread(path)
                     if img is not None:
-                        images.append(img)
-                        count += 1
+                        # Optional: Check quality before adding?
+                        if image_quality_ok(img):
+                            images.append(img)
+                            count += 1
+                        else:
+                            print(f"Skipping blurry image: {file}")
 
         if count == 0:
-            return {"status": "error", "message": "No images found"}
+            return {"status": "error", "message": "No valid images found"}
             
         print(f"Extracting features from {count} images with {AUGMENTATIONS_PER_IMAGE}x Augmentation...")
         
         for i, img in enumerate(images):
-            # Report Progress
             if callback:
-                 percent = 10 + int(70 * (i / count)) # Scale 10-80%
+                 percent = 10 + int(70 * (i / count))
                  callback(f"Processing Image {i+1}/{count} (Generating Variations...)", percent)
 
             # Base
             patches, _ = self._embed(img, augment=False)
             all_patches.append(patches)
-            # Augmented
+            # Augmented (Generating synthetic data)
             for _ in range(AUGMENTATIONS_PER_IMAGE):
                 patches_aug, _ = self._embed(img, augment=True)
                 all_patches.append(patches_aug)
@@ -135,20 +190,17 @@ class AnomalyDetector:
         
         if callback: callback(f"Memory Bank: {training_features.shape[0]} patches. Subsampling...", 80)
         
-        # Large Memory Bank
+        # Expanded Memory Bank (100k)
         n_samples = training_features.shape[0]
-        sample_size = min(n_samples, 50000) 
+        sample_size = min(n_samples, 100000) 
         indices = np.random.choice(n_samples, sample_size, replace=False)
         self.memory_bank = training_features[indices]
         
         if callback: callback("Building Nearest Neighbor Index...", 85)
-        # Fit Nearest Neighbors (k=3 for robustness)
         self.nn = NearestNeighbors(n_neighbors=3, algorithm='kd_tree', metric='euclidean', n_jobs=-1)
         self.nn.fit(self.memory_bank)
         
-        # Auto-Calibration
         if callback: callback("Auto-Calibrating Threshold...", 90)
-        print("Calibrating Decision Threshold...")
         max_scores = []
         for img in images:
             heatmap = self._calculate_score(img)
@@ -160,7 +212,6 @@ class AnomalyDetector:
             self.threshold = mu + 3 * sigma
             if self.threshold < np.max(max_scores):
                  self.threshold = np.max(max_scores) * 1.01
-            print(f"Calibrated Threshold: {self.threshold:.4f} (Mean: {mu:.4f}, Std: {sigma:.4f})")
         else:
             self.threshold = 5.0
         
@@ -169,7 +220,7 @@ class AnomalyDetector:
         return {
             "status": "success", 
             "images_processed": count, 
-            "model_type": "WideResNet101+HeavyAugment",
+            "model_type": "WideResNet101+HyperAugment",
             "threshold": float(self.threshold)
         }
 
@@ -180,14 +231,17 @@ class AnomalyDetector:
         img = cv2.imread(image_path)
         if img is None: raise Exception("Cannot read image")
         
-        # Process
+        # Check Quality
+        if not image_quality_ok(img):
+            print("Warning: Input image is blurry")
+        
+        # ML Inference
         heatmap = self._calculate_score(img)
         max_score = np.max(heatmap)
         is_anomaly = max_score > self.threshold
         
-        # Visualization on Original Image
+        # Visualization (Restored)
         heatmap_full = cv2.resize(heatmap, (img.shape[1], img.shape[0]))
-        
         norm_map = heatmap_full / (self.threshold * 1.2)
         norm_map = np.clip(norm_map, 0, 1)
         heatmap_uint8 = (norm_map * 255).astype(np.uint8)
@@ -200,7 +254,6 @@ class AnomalyDetector:
             thresh = thresh.astype(np.uint8)
             contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
             
-            # Scale Visuals
             scale = max(img.shape[0], img.shape[1]) / 1000.0
             if scale < 1: scale = 1
             thickness = int(3 * scale)
@@ -209,19 +262,18 @@ class AnomalyDetector:
             if contours:
                 c = max(contours, key=cv2.contourArea)
                 x, y, w, h = cv2.boundingRect(c)
-                
-                # RED Box for Defect
                 cv2.rectangle(overlay, (x, y), (x + w, y + h), (0, 0, 255), thickness)
                 
-                # RED Arrow
                 center_x, center_y = x + w//2, y + h//2
                 start_pt = (max(0,center_x-int(40*scale)), max(0,center_y-int(40*scale)))
                 cv2.arrowedLine(overlay, start_pt, (center_x, center_y), (0, 0, 255), thickness, tipLength=0.3)
-                
                 cv2.putText(overlay, f"DEFECT {max_score:.1f}", (x, y-10), cv2.FONT_HERSHEY_SIMPLEX, font_scale, (0, 0, 255), thickness)
 
         heatmap_filename = "heatmap_" + os.path.basename(image_path)
-        heatmap_path = os.path.join(os.path.dirname(image_path), "..", "static", "results", heatmap_filename)
+        # Ensure static/results exists (handled by app.py ideally, but good safety)
+        res_dir = os.path.join(os.path.dirname(image_path), "..", "static", "results")
+        os.makedirs(res_dir, exist_ok=True)
+        heatmap_path = os.path.join(res_dir, heatmap_filename)
         cv2.imwrite(heatmap_path, overlay)
         
         return {
@@ -247,12 +299,9 @@ class AnomalyDetector:
                 self.memory_bank = data.get("memory_bank")
                 self.threshold = data.get("threshold", 5.0)
             elif isinstance(data, np.ndarray):
-                print("Warning: Old model format. Using default threshold 5.0")
                 self.memory_bank = data
                 self.threshold = 5.0
-            else:
-                 raise Exception("Unknown model format")
-
+            
             self.nn = NearestNeighbors(n_neighbors=3, algorithm='kd_tree', metric='euclidean', n_jobs=-1)
             self.nn.fit(self.memory_bank)
             print(f"Model loaded. threshold={self.threshold}")
