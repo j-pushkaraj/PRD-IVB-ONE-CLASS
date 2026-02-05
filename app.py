@@ -82,29 +82,64 @@ def transfer_images():
     if not target_ip:
         return jsonify({"status": "error", "message": "Target IP required"}), 400
     
-    # Logic to loop through images and send them to the laptop's training_ui API
-    # Assuming laptop listens on port 5001
+    # Training Server URL
     url = f"http://{target_ip}:5001/upload_images"
     
-    success_count = 0
-    errors = []
-    
     images = [f for f in os.listdir(IMAGE_FOLDER) if f.endswith(('.jpg', '.png'))]
-    
-    for img_name in images:
-        file_path = os.path.join(IMAGE_FOLDER, img_name)
-        try:
-            with open(file_path, 'rb') as f:
-                files = {'file': (img_name, f, 'image/jpeg')}
-                response = requests.post(url, files=files)
-                if response.status_code == 200:
-                    success_count += 1
-                else:
-                    errors.append(f"{img_name}: {response.status_code}")
-        except Exception as e:
-            errors.append(f"{img_name}: {str(e)}")
+    if not images:
+        return jsonify({"status": "error", "message": "No images to transfer"}), 400
 
-    return jsonify({"status": "completed", "transferred": success_count, "errors": errors})
+    files_to_send = []
+    opened_files = []
+    
+    try:
+        # Prepare files for multipart upload
+        for img_name in images:
+            file_path = os.path.join(IMAGE_FOLDER, img_name)
+            f = open(file_path, 'rb')
+            opened_files.append(f)
+            # 'files' is the key expected by the server
+            files_to_send.append(('files', (img_name, f, 'image/jpeg')))
+            
+        print(f"Transferring {len(files_to_send)} images to {url}...")
+        response = requests.post(url, files=files_to_send, timeout=30)
+        
+        if response.status_code == 200:
+            return jsonify({
+                "status": "completed", 
+                "transferred": len(images), 
+                "server_response": response.json()
+            })
+        else:
+            return jsonify({
+                "status": "error", 
+                "message": f"Server error: {response.text}"
+            }), 500
+            
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        # Close all file handles
+        for f in opened_files:
+            f.close()
+
+@app.route('/receive_model', methods=['POST'])
+def receive_model():
+    if 'model' not in request.files:
+        return jsonify({"error": "No model file part"}), 400
+    
+    file = request.files['model']
+    if file.filename == '':
+        return jsonify({"error": "No selected file"}), 400
+        
+    try:
+        models_dir = 'models'
+        os.makedirs(models_dir, exist_ok=True)
+        save_path = os.path.join(models_dir, 'model.pkl')
+        file.save(save_path)
+        return jsonify({"message": "Model received and saved successfully"}), 200
+    except Exception as e:
+        return jsonify({"error": f"Failed to save model: {str(e)}"}), 500
 
 if __name__ == '__main__':
     # Run on 0.0.0.0 to be accessible from network
