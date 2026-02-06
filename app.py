@@ -155,8 +155,8 @@ def deploy_model():
         # Assuming Pi has an endpoint /receive_model
         # We send the file as 'model_file'
         with open(model_path, 'rb') as f:
-            # We assume port 5000 for Pi, can be made configurable
-            url = f"http://{pi_ip}:5000/receive_model"
+            # We assume port 5003 for Pi, as configured in pi_app.py
+            url = f"http://{pi_ip}:5003/receive_model"
             response = requests.post(url, files={'model': f}, timeout=10)
             
         if response.status_code == 200:

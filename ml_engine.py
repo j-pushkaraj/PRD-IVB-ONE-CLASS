@@ -253,9 +253,9 @@ class AnomalyDetector:
         all_patches = [] # List to hold all the feature memories
         valid_extensions = {'.jpg', '.jpeg', '.png', '.bmp'} # Allowed file types
         
-        # IMPORTANT: We will create 50 variations for every 1 real image!
+        # IMPORTANT: We will create 10 variations for every 1 real image!
         # This helps us learn a LOT from very little data.
-        AUGMENTATIONS_PER_IMAGE = 50
+        AUGMENTATIONS_PER_IMAGE = 10
         
         # Step 1: Find all images in the folder
         count = 0
@@ -305,14 +305,20 @@ class AnomalyDetector:
         
         # Step 4: Build the "Search Index" so we can find nearest neighbors fast
         if callback: callback("Building Nearest Neighbor Index...", 85)
-        self.nn = NearestNeighbors(n_neighbors=3, algorithm='kd_tree', metric='euclidean', n_jobs=-1)
+        # algorithm='brute' is much faster for high-dimensional data (feature dim > 100)
+        self.nn = NearestNeighbors(n_neighbors=3, algorithm='brute', metric='euclidean', n_jobs=1)
         self.nn.fit(self.memory_bank)
         
         # Step 5: Auto-Calibrate the Threshold
         # We check the scores of our training images to decide what "Normal" is.
         if callback: callback("Auto-Calibrating Threshold...", 90)
         max_scores = []
-        for img in images:
+        for i, img in enumerate(images):
+            # Update progress for user so they don't think it's stuck
+            if callback: 
+                prog = 90 + int(9 * (i / len(images)))
+                callback(f"Calibrating on Image {i+1}/{len(images)}...", prog)
+                
             heatmap = self._calculate_score(img)
             max_scores.append(np.max(heatmap))
         
@@ -444,7 +450,8 @@ class AnomalyDetector:
                 self.threshold = 5.0
             
             # We need to rebuild the search index after loading
-            self.nn = NearestNeighbors(n_neighbors=3, algorithm='kd_tree', metric='euclidean', n_jobs=-1)
+            # We need to rebuild the search index after loading
+            self.nn = NearestNeighbors(n_neighbors=3, algorithm='brute', metric='euclidean', n_jobs=1)
             self.nn.fit(self.memory_bank)
             print(f"Model loaded. threshold={self.threshold}")
         except Exception as e:
