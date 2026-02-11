@@ -1,74 +1,120 @@
-# Enterprise Anomaly Detection Pipeline
+# 🏭 ONE-CLASS Anomaly Detection Pipeline
 
-**A One-Class Classification System for visual defect detection.**
+**A production-grade Visual Anomaly Detection System using WideResNet-101 and PaDiM-inspired statistical modeling.**
 
-This project uses advanced Computer Vision and Machine Learning to detect defects in manufactured parts. It learns what a "Good" part looks like and flags anything that deviates from that norm.
-
----
-
-## 🚀 Key Features
-
-*   **Few-Shot Learning**: Can learn from just **10-12 images** of good parts.
-*   **Hyper-Augmentation (50x)**: It "dreams" up 50 variations for every image you upload (rotates, blurs, zooms) to understand real-world conditions.
-*   **Zero-Defect Training**: You only need to train it on GOOD parts. You don't need to find defective parts to train it.
-*   **Visual Feedback**: Draws a red box and arrow pointing exactly to where the defect is.
+This system allows you to train a powerful defect detection model using **only "Good" images** (Zero-Defect Training). It is designed to run on a **Laptop (Training Server)** and deploy to a **Raspberry Pi (Inference Unit)** for edge detection.
 
 ---
 
-## 🛠️ Installation & Setup
+## 🏛️ System Architecture
 
-You don't need to manually install Python libraries. We have an auto-setup script.
+The pipeline consists of two main components:
 
-1.  **Open Terminal** in this folder.
-2.  **Run the script**:
-    ```bash
-    bash run.sh
-    ```
-    *This will automatically create a virtual environment, install dependencies, and start the server.*
+1.  **TRAINING SERVER (Mac/Linux/Windows Users)**
+    *   **Role**: Heavy lifting. Handles data collection, model training, and augmentation.
+    *   **Hardware**: Laptop or Desktop with decent CPU/GPU.
+    *   **Software**: Python Flask, PyTorch, WideResNet-101.
+    *   **Key Features**:
+        *   **Hyper-Augmentation**: Generates 50+ variations for every uploaded image to simulate real-world conditions (lighting, blur, rotation).
+        *   **Memory Bank**: Stores feature embeddings of "Good" parts.
+        *   **Auto-Calibration**: Automatically calculates the optimal anomaly threshold.
 
-3.  **Open Browser**: Go to `http://localhost:5001`
-
----
-
-## 📖 How It Works (For Non-Experts)
-
-1.  **The "Brain" (Backbone)**:
-    We use a pre-trained AI called **WideResNet-101**. It has already looked at millions of random images (cats, dogs, cars), so it knows how to see shapes, edges, and textures. We don't re-train this brain; we just use it to "look" at your parts.
-
-2.  **Memory Bank**:
-    When you upload images of your "Good" parts, the AI breaks them down into thousands of tiny puzzle pieces (features). It stores all these pieces in a giant "Memory Bank".
-
-3.  **Hyper-Augmentation**:
-    To make the model robust, when you upload **1 image**, the AI automatically generates **50 variations** of it (tilted, darker, lighter, blurry). This teaches the AI that a "Good" part is still good even if the lighting changes or the camera shakes slightly.
-
-4.  **Detection (The Test)**:
-    When you show it a new image, it breaks it down into puzzle pieces again. For every piece, it asks: *"Do I have this piece in my Memory Bank?"*
-    *   **Yes**: It's normal.
-    *   **No**: It's an anomaly (Defect).
-    It then creates a "Heatmap" showing where the unfamiliar pieces are.
+2.  **INFERENCE UNIT (Raspberry Pi 5)**
+    *   **Role**: Edge deployment. Captures images and runs live detection.
+    *   **Hardware**: Raspberry Pi 4 or 5 + USB Camera.
+    *   **Software**: Python Flask, OpenCV.
+    *   **Key Features**:
+        *   **Live Feed**: Streams video from the camera.
+        *   **Image Capture**: Captures high-res images and sends them to the Training Server.
+        *   **Model Sync**: Receives the trained model from the Server for offline inference.
 
 ---
 
-## 📸 Usage Guide
+## 🚀 Getting Started
 
-### 1. Training (Teaching the AI)
-1.  Click **"Upload Training Images"**.
-2.  Select **10 to 12** high-quality images of **GOOD** parts (no defects).
-3.  Wait for the "Processing" bar. It might feel slow because it is doing **50x augmentation** behind the scenes.
-4.  Once done, the model is saved automatically.
+### Prerequisites
 
-### 2. Testing
-1.  Go to the **"Test"** section (or upload a test image via API).
-2.  The system will return an image with:
-    *   **Red Box**: Around the defect.
-    *   **Score**: How bad the defect is.
+*   **Laptop**: Python 3.9+
+*   **Raspberry Pi**: Python 3.9+, Camera Module/USB Webcam
+
+### 1. Installation
+
+#### On Laptop (Training Server)
+```bash
+git clone <repo-url>
+cd pipeline
+bash run.sh
+```
+*   This script sets up the virtual environment, installs dependencies, and starts the server on port `5001`.
+*   **Access UI**: `http://localhost:5001`
+
+#### On Raspberry Pi (Inference Unit)
+```bash
+git clone <repo-url>
+cd pipeline
+pip install -r requirements.txt
+python pi_app.py
+```
+*   Starts the camera feed and inference server on port `5003`.
+*   **Access UI**: `http://<PI_IP_ADDRESS>:5003`
 
 ---
 
-## 📂 File Structure
+## 📖 Usage Workflow
 
-*   `app.py`: The web server (Flash) that handles uploads and talks to the UI.
-*   `ml_engine.py`: The AI logic. **Read the comments in this file for a detailed explanation of each step.**
-*   `run.sh`: The startup script.
-*   `static/results`: Where the heatmap images are saved.
-*   `models/`: Where the trained brain (`model.pkl`) is stored.
+### Step 1: Data Collection (Pi -> Laptop)
+1.  Open the **Pi UI** (`http://<PI_IP>:5003`).
+2.  Place a **GOOD** part under the camera.
+3.  Click **"Capture"** to take photos of different angles/lighting.
+4.  Captured images are saved on the Pi.
+5.  Enter your **Laptop's IP Address** in the "Transfer to Server" box and click **"Transfer"**.
+    *   The images will disappear from the Pi and appear in the Laptop's `uploads/` folder.
+
+### Step 2: Training (Laptop)
+1.  Open the **Laptop UI** (`http://localhost:5001`).
+2.  Use the **"Train Model"** section.
+3.  The system will:
+    *   Read the transferred images.
+    *   Generate 10-50 variations per image (Augmentation).
+    *   Build the statistical model.
+    *   Save `models/model.pkl`.
+
+### Step 3: Deployment (Laptop -> Pi)
+1.  In the **Laptop UI**, look for the **"Deploy to Pi"** section.
+2.  Enter the **Pi's IP Address**.
+3.  Click **"Deploy"**.
+    *   The 250MB+ model file handles chunked transfer to the Pi.
+    *   The Pi automatically restarts its inference engine with the new model.
+
+### Step 4: Live Inference (Pi)
+1.  On the **Pi UI**, click **"Start Inference"** (or use the API).
+2.  The Pi now compares new camera images against the model.
+3.  **Result**:
+    *   **Normal**: Green indicator.
+    *   **Defect**: Red box drawn around the exact location of the defect + Anomaly Score.
+
+---
+
+## 📂 Project Structure
+
+```
+pipeline/
+├── app.py              # [Laptop] Main Training Server & UI
+├── pi_app.py           # [Pi] Camera, Transfer, & Inference Server
+├── ml_engine.py        # [Shared] Core AI Logic (PatchCore algorithm)
+├── run.sh              # [Laptop] Auto-start script
+├── requirements.txt    # Python dependencies
+├── templates/          # Graphical Interface (HTML)
+├── static/             # CSS, JS, and Images
+├── models/             # Where trained models are stored
+└── uploads/            # Temporary storage for training images
+```
+
+## 🛠️ Troubleshooting
+
+*   **Connection Refused?** Ensure both devices are on the same Wi-Fi network.
+*   **Model Transfer Fails?** The model file is large (~300MB). Ensure a stable connection. The system uses chunked transfer to handle this.
+*   **"No Module Named..."?** Make sure you activated the virtual environment (`source venv/bin/activate`) before running python.
+
+---
+**Powered by Advanced Computer Vision**

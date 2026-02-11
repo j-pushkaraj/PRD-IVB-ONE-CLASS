@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, jsonify
 import os
 import threading
 import time
+import zipfile
 from ml_engine import AnomalyDetector
 from werkzeug.utils import secure_filename
 
@@ -15,6 +16,14 @@ app.config['Result_FOLDER'] = os.path.join(PROJECT_DIR, 'static', 'results')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(MODEL_FOLDER, exist_ok=True)
 os.makedirs(app.config['Result_FOLDER'], exist_ok=True)
+
+@app.after_request
+def after_request(response):
+    """Enable CORS for all domains."""
+    response.headers.add('Access-Control-Allow-Origin', '*')
+    response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+    response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
+    return response
 
 # Initialize ML Engine
 detector = AnomalyDetector()
@@ -34,11 +43,36 @@ def index():
 def upload_images():
     """
     Endpoint for Pi to transfer images.
-    Expects a zip file or multiple files.
+    Expects a zip file 'dataset.zip' to extract, or individual files.
     """
+    print(f"\n[INFO] Received upload request from: {request.remote_addr}")
+
     if 'files' not in request.files:
+        print("[ERROR] No file part in the request")
         return jsonify({"error": "No files part"}), 400
     
+    # Check if we have a dataset.zip
+    file = request.files.get('files')
+    if file and file.filename == 'dataset.zip':
+        zip_path = os.path.join(app.config['UPLOAD_FOLDER'], 'dataset.zip')
+        try:
+            print(f"[INFO] Saving {file.filename} to {zip_path}...")
+            file.save(zip_path)
+            
+            print(f"[INFO] Extracting {zip_path}...")
+            with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+                zip_ref.extractall(app.config['UPLOAD_FOLDER'])
+            
+            print("[SUCCESS] Dataset uploaded and extracted successfully!")
+            return jsonify({"message": "Dataset uploaded and extracted successfully"}), 200
+        except zipfile.BadZipFile:
+            print("[ERROR] Bad zip file")
+            return jsonify({"error": "Bad zip file"}), 400
+        except Exception as e:
+            print(f"[ERROR] Upload failed: {e}")
+            return jsonify({"error": str(e)}), 500
+
+    # Fallback to multiple file upload
     files = request.files.getlist('files')
     saved_count = 0
     for file in files:
@@ -48,6 +82,7 @@ def upload_images():
         file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
         saved_count += 1
         
+    print(f"[INFO] Successfully received {saved_count} images (individual upload)")
     return jsonify({"message": f"Successfully received {saved_count} images", "count": saved_count}), 200
 
 def run_training_task(data_dir, params):
@@ -152,18 +187,45 @@ def deploy_model():
         return jsonify({"error": "No trained model found"}), 400
 
     try:
-        # Assuming Pi has an endpoint /receive_model
-        # We send the file as 'model_file'
+        # 0. Start Transfer
+        print(f"[INFO] Initializing transfer to {pi_ip}...")
+        requests.post(f"http://{pi_ip}:5003/start_transfer", timeout=10)
+        
+        # 1. Send Chunks
+        CHUNK_SIZE = 10 * 1024 * 1024  # 10 MB
+        file_size = os.path.getsize(model_path)
+        chunks_count = (file_size // CHUNK_SIZE) + 1
+        
+        print(f"[INFO] Starting transfer of {file_size / (1024*1024):.2f} MB in {chunks_count} chunks...")
+        
         with open(model_path, 'rb') as f:
-            # We assume port 5003 for Pi, as configured in pi_app.py
-            url = f"http://{pi_ip}:5003/receive_model"
-            response = requests.post(url, files={'model': f}, timeout=10)
-            
+            for i in range(chunks_count):
+                chunk = f.read(CHUNK_SIZE)
+                if not chunk:
+                    break
+                
+                # Send chunk
+                response = requests.post(
+                    f"http://{pi_ip}:5003/append_chunk", 
+                    files={'chunk': chunk}, 
+                    timeout=60
+                )
+                if response.status_code != 200:
+                    raise Exception(f"Chunk upload failed: {response.text}")
+                
+                print(f"[PROGRESS] Sent chunk {i+1}/{chunks_count}...")
+        
+        # 2. Finish Transfer
+        print("[INFO] Finalizing transfer...")
+        response = requests.post(f"http://{pi_ip}:5003/finish_transfer", timeout=30)
+        
         if response.status_code == 200:
             return jsonify({"message": f"Model successfully sent to {pi_ip}"})
         else:
-            return jsonify({"error": f"Pi rejected model: {response.text}"}), 500
+            return jsonify({"error": f"Pi rejected completion: {response.text}"}), 500
+            
     except Exception as e:
+        print(f"[ERROR] Transfer failed: {e}")
         return jsonify({"error": f"Failed to connect to Pi: {str(e)}"}), 500
 
 if __name__ == '__main__':

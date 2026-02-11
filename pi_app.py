@@ -145,6 +145,50 @@ def receive_model():
     except Exception as e:
         return jsonify({"error": f"Failed to save model: {str(e)}"}), 500
 
+# Chunked Transfer Endpoints
+@app.route('/start_transfer', methods=['POST'])
+def start_transfer():
+    """Clear previous temp file to start new transfer."""
+    try:
+        temp_path = os.path.join('models', 'model.pkl.tmp')
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+        os.makedirs('models', exist_ok=True)
+        return jsonify({"status": "ready"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/append_chunk', methods=['POST'])
+def append_chunk():
+    """Append received chunk to temp file."""
+    if 'chunk' not in request.files:
+        return jsonify({"error": "No chunk"}), 400
+    
+    file = request.files['chunk']
+    try:
+        temp_path = os.path.join('models', 'model.pkl.tmp')
+        # Append mode 'ab'
+        with open(temp_path, 'ab') as f:
+            f.write(file.read())
+        return jsonify({"status": "appended"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/finish_transfer', methods=['POST'])
+def finish_transfer():
+    """Rename temp file to final model name."""
+    try:
+        temp_path = os.path.join('models', 'model.pkl.tmp')
+        final_path = os.path.join('models', 'model.pkl')
+        
+        if os.path.exists(final_path):
+            os.remove(final_path)
+            
+        os.rename(temp_path, final_path)
+        return jsonify({"status": "completed"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 if __name__ == '__main__':
     # Run on 0.0.0.0 to be accessible from network
     app.run(host='0.0.0.0', port=5003, debug=True)
