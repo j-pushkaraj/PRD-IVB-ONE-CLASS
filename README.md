@@ -1,8 +1,36 @@
-# 🏭 ONE-CLASS Anomaly Detection Pipeline
+# 🏭 ONE-CLASS Anomaly Detection Pipeline (v2)
 
 **A production-grade Visual Anomaly Detection System using WideResNet-101 and PaDiM-inspired statistical modeling.**
 
 This system allows you to train a powerful defect detection model using **only "Good" images** (Zero-Defect Training). It is designed to run on a **Laptop (Training Server)** and deploy to a **Raspberry Pi (Inference Unit)** for edge detection.
+
+---
+
+## ⚡ Quick Start
+
+### 1. Training Server (Laptop)
+```bash
+# Clone the repository
+git clone <repo-url>
+cd pipeline
+
+# Setup and Run (Automated)
+bash run.sh
+```
+*   **Access UI**: `http://localhost:5001`
+*   **Note**: Requires Python 3.9+ (tested with 3.11.8).
+
+### 2. Inference Unit (Raspberry Pi)
+```bash
+# Clone and Install
+git clone <repo-url>
+cd pipeline
+pip install -r requirements.txt
+
+# Run
+python pi_app.py
+```
+*   **Access UI**: `http://<PI_IP_ADDRESS>:5003`
 
 ---
 
@@ -27,36 +55,6 @@ The pipeline consists of two main components:
         *   **Live Feed**: Streams video from the camera.
         *   **Image Capture**: Captures high-res images and sends them to the Training Server.
         *   **Model Sync**: Receives the trained model from the Server for offline inference.
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-*   **Laptop**: Python 3.9+
-*   **Raspberry Pi**: Python 3.9+, Camera Module/USB Webcam
-
-### 1. Installation
-
-#### On Laptop (Training Server)
-```bash
-git clone <repo-url>
-cd pipeline
-bash run.sh
-```
-*   This script sets up the virtual environment, installs dependencies, and starts the server on port `5001`.
-*   **Access UI**: `http://localhost:5001`
-
-#### On Raspberry Pi (Inference Unit)
-```bash
-git clone <repo-url>
-cd pipeline
-pip install -r requirements.txt
-python pi_app.py
-```
-*   Starts the camera feed and inference server on port `5003`.
-*   **Access UI**: `http://<PI_IP_ADDRESS>:5003`
 
 ---
 
@@ -115,6 +113,7 @@ pipeline/
 *   **Connection Refused?** Ensure both devices are on the same Wi-Fi network.
 *   **Model Transfer Fails?** The model file is large (~300MB). Ensure a stable connection. The system uses chunked transfer to handle this.
 *   **"No Module Named..."?** Make sure you activated the virtual environment (`source venv/bin/activate`) before running python.
+*   **Port in Use?** If port 5001 is busy, run `lsof -i :5001` and kill the process.
 
 ---
 **Powered by Advanced Computer Vision**
