@@ -187,7 +187,7 @@ export default function Camera() {
   const [captureCount, setCaptureCount] = useState(0);
   const [cameraActive, setCameraActive] = useState(false);
   const [lastCapturedUrl, setLastCapturedUrl] = useState(null);
-  const [feedTimestamp, setFeedTimestamp] = useState(Date.now());
+  const [feedTimestamp, setFeedTimestamp] = useState(() => Date.now());
 
   // 🔁 Fetch image count every second
   useEffect(() => {
@@ -264,7 +264,6 @@ export default function Camera() {
   // 🔁 Auto Capture Toggle
   // 🚀 Toggle Auto Capture
   const toggleAutoCapture = async () => {
-    const newState = !isAutoCapture;
     try {
       const res = await fetch(`${API_BASE}/toggle_auto_capture`, {
         method: "POST"

@@ -20,21 +20,18 @@ export default function Dataset() {
 
   const [images, setImages] = useState([]);
   const [selected, setSelected] = useState(new Set());
-  const [isUploading, setIsUploading] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [refreshTimestamp, setRefreshTimestamp] = useState(Date.now());
+  const [refreshTimestamp, setRefreshTimestamp] = useState(() => Date.now());
 
   // Upload Workflow State
   const [showUploadModal, setShowUploadModal] = useState(false)
   const [laptopIp, setLaptopIp] = useState(localStorage.getItem('laptop_ip') || '10.127.54.10')
   const [uploadStatus, setUploadStatus] = useState('idle') // idle, transferring, waiting, received, syncing
-  // progress is now declared above
 
   // Fetch image list from backend
   const fetchImages = () => {
     console.log(`[DEBUG] Fetching images from: ${API_BASE}/dataset-list`);
-    setRefreshTimestamp(Date.now()); // Update timestamp to bust cache ONCE per fetch
+    setRefreshTimestamp(() => Date.now()); // Update timestamp to bust cache ONCE per fetch
     fetch(`${API_BASE}/dataset-list`)
       .then(res => res.json())
       .then(data => {
@@ -48,6 +45,7 @@ export default function Dataset() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchImages()
   }, [])
 
@@ -325,8 +323,10 @@ export default function Dataset() {
                     </h3>
                     <p className="text-gray-400">
                       {uploadStatus === 'received'
-                        ? "Training complete. Model has been deployed to this device."
-                        : `Model is training on laptop (${laptopIp}). Please wait...`}
+                        ? "The trained model has been successfully deployed to this device."
+                        : uploadStatus === 'retrieving'
+                          ? `Downloading trained model from laptop (${laptopIp})...`
+                          : `Model is training on laptop (${laptopIp}). Waiting for push or manual pull.`}
                     </p>
                   </div>
 
