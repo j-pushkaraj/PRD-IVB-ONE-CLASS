@@ -105,6 +105,7 @@ export default function Dataset() {
 
       if (response.ok) {
         setProgress(100)
+        setImages([]) // ✅ AUTO CLEAR LOCAL IMAGES ON SUCCESS
         setUploadStatus('waiting')
       } else {
         const err = await response.json()
