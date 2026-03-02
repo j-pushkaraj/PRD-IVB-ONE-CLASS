@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-black pt-24 pb-12">
+  <div class="max-w-7xl mx-auto px-6">
+
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold text-white mb-3">
+        Captured Dataset
+      </h1>
+      <p class="text-gray-400 text-lg">
+        Review and manage captured images before training
+      </p>
+    </div>
+
+    {% if images|length == 0 %}
+    <!-- Empty State -->
+    <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl p-16 text-center">
+      <i data-lucide="camera" class="w-16 h-16 text-gray-700 mx-auto mb-4"></i>
+      <h3 class="text-xl font-semibold text-white mb-2">
+        No images captured yet
+      </h3>
+      <p class="text-gray-400 mb-6">
+        Start by capturing images using the camera acquisition tool
+      </p>
+      <a href="/camera"
+         class="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-all">
+        Go to Camera
+      </a>
+    </div>
+    {% else %}
+
+    <!-- Top Controls -->
+    <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl p-4 mb-6">
+      <div class="flex items-center justify-between">
+
+        <div class="flex items-center gap-4">
+          <button onclick="toggleSelectAll()"
+                  class="flex items-center gap-2 px-4 py-2 bg-[#141414] text-white rounded-lg text-sm border border-[#1f1f1f]">
+            <i data-lucide="square" id="selectAllIcon"></i>
+            Select All ({{ images|length }})
+          </button>
+
+          <button id="deleteSelectedBtn"
+                  onclick="deleteSelected()"
+                  class="hidden flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg text-sm">
+            <i data-lucide="trash-2"></i>
+            Delete Selected
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="deleteAllImages()"
+                  class="flex items-center gap-2 px-4 py-2 bg-[#141414] text-white rounded-lg text-sm border border-[#1f1f1f]">
+            <i data-lucide="trash-2"></i>
+            Delete All
+          </button>
+
+          <a href="/camera"
+             class="flex items-center gap-2 px-4 py-2 bg-[#141414] text-white rounded-lg text-sm border border-[#1f1f1f]">
+            <i data-lucide="refresh-cw"></i>
+            Re-capture
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Image Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+      {% for img in images %}
+      <div class="group relative bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl overflow-hidden cursor-pointer"
+           onclick="toggleSelection('{{ img }}')"
+           data-id="{{ img }}">
+
+        <div class="aspect-square bg-black">
+          <img src="{{ url_for('static', filename='images/captures/' + img) }}"
+               class="w-full h-full object-cover" />
+        </div>
+
+        <!-- Overlay -->
+        <div class="absolute top-2 right-2 flex gap-2">
+          <div class="w-6 h-6 bg-black/80 border border-[#2a2a2a] rounded flex items-center justify-center checkBoxIcon">
+            <i data-lucide="square" class="w-4 h-4 text-gray-300"></i>
+          </div>
+
+          <button onclick="deleteImage('{{ img }}', event)"
+                  class="w-6 h-6 bg-red-600/80 rounded flex items-center justify-center hover:bg-red-700">
+            <i data-lucide="trash-2" class="w-3 h-3 text-white"></i>
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Upload Section -->
+    <div class="bg-[#0b0b0b] border border-[#1f1f1f] rounded-xl p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-semibold text-white mb-2">
+            Ready to Upload
+          </h3>
+          <p class="text-gray-400">
+            Upload {{ images|length }} images to the training server
+          </p>
+        </div>
+
+        <button onclick="uploadImages()"
+                class="flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg font-semibold shadow-lg shadow-blue-500/30">
+          <i data-lucide="upload"></i>
+          Upload Images for Training
+        </button>
+      </div>
+    </div>
+
+    {% endif %}
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/dataset.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PRD-IVB</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-gray-950 text-white">
+
+  <!-- ===================== -->
+  <!-- NAVBAR -->
+  <!-- ===================== -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-md border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+      <div class="flex items-center justify-between">
+
+        <!-- LEFT: LOGO + MENU -->
+        <div class="flex items-center gap-8">
+
+          <!-- Logo -->
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+              <span class="text-white font-bold text-sm">P</span>
+            </div>
+            <span class="text-xl font-bold tracking-tight">PRD-IVB</span>
+          </div>
+
+          <!-- Navigation Links -->
+          <div class="hidden md:flex items-center gap-1">
+            <a href="/"
+               class="nav-link {% if current_page == 'home' %}active{% endif %}">
+              Home
+            </a>
+            <a href="/camera"
+               class="nav-link {% if current_page == 'camera' %}active{% endif %}">
+              Camera
+            </a>
+            <a href="/dataset"
+               class="nav-link {% if current_page == 'dataset' %}active{% endif %}">
+              Dataset
+            </a>
+            <a href="/training"
+               class="nav-link {% if current_page == 'training' %}active{% endif %}">
+              Training
+            </a>
+            <a href="/inspection"
+               class="nav-link {% if current_page == 'inspection' %}active{% endif %}">
+              Inspection
+            </a>
+          </div>
+        </div>
+
+        <!-- RIGHT: ACTIONS -->
+        <div class="flex items-center gap-3">
+
+          {% if show_back %}
+          <button onclick="goBack()"
+                  class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Back</span>
+          </button>
+          {% endif %}
+
+          <button onclick="exitSystem()"
+                  class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Exit System</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== -->
+  <!-- PAGE CONTENT -->
+  <!-- ===================== -->
+  <main class="pt-28">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ===================== -->
+  <!-- COMMON JS -->
+  <!-- ===================== -->
+  <script>
+    lucide.createIcons();
+
+    function goBack() {
+      window.history.back();
+    }
+
+    function exitSystem() {
+      if (confirm("Are you sure you want to exit the system?")) {
+        window.location.href = "/";
+      }
+    }
+  </script>
+
+</body>
+</html>

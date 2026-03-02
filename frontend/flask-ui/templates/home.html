@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-black">
+  <div class="max-w-7xl mx-auto px-6 pt-8 pb-20">
+
+    <!-- ===================== -->
+    <!-- HEADER SECTION -->
+    <!-- ===================== -->
+    <div class="mb-24">
+
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 mb-8">
+        <i data-lucide="box" class="w-4 h-4 text-blue-400"></i>
+        <span class="text-sm font-medium text-blue-400">
+          Industrial Vision System
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+
+        <!-- TEXT -->
+        <div>
+          <h1 class="text-6xl font-bold text-white mb-6 tracking-tight">
+            PRD-IVB
+          </h1>
+
+          <p class="text-2xl text-gray-300 mb-4 font-light">
+            Automated Vision-Based Product Inspection System
+          </p>
+
+          <p class="text-lg text-gray-400 max-w-xl mb-10 leading-relaxed">
+            Harness the power of computer vision and machine learning to automate
+            quality control processes. Capture, train, and deploy inspection
+            models with enterprise-grade reliability.
+          </p>
+
+          <div class="flex gap-4">
+            <a href="/camera"
+               class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-cyan-700 transition-all shadow-lg shadow-blue-500/30">
+              Start Inspection Workflow
+            </a>
+
+            <a href="#system-status"
+               class="px-8 py-4 bg-[#0f0f0f] text-white rounded-lg font-semibold hover:bg-[#1a1a1a] transition-all border border-[#222]">
+              View System Status
+            </a>
+          </div>
+        </div>
+
+        <!-- IMAGE -->
+        <div class="relative">
+          <div class="rounded-2xl overflow-hidden border border-[#1f1f1f] shadow-2xl">
+            <img
+              src="https://img.freepik.com/free-vector/store-staff-check-number-products-that-must-be-delivered-customers-day_1150-51079.jpg?w=740"
+              alt="Industrial inspection illustration"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================== -->
+    <!-- FEATURE CARDS -->
+    <!-- ===================== -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+
+      <a href="/camera" class="group bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl p-6 hover:border-[#2a2a2a] hover:bg-[#141414] transition-all text-left">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-lg flex items-center justify-center mb-4">
+          <i data-lucide="camera" class="w-6 h-6 text-blue-400"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-2">Camera Acquisition</h3>
+        <p class="text-sm text-gray-400">
+          Capture high-quality product images with automated or manual control
+        </p>
+      </a>
+
+      <a href="/dataset" class="group bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl p-6 hover:border-[#2a2a2a] hover:bg-[#141414] transition-all text-left">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-lg flex items-center justify-center mb-4">
+          <i data-lucide="database" class="w-6 h-6 text-blue-400"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-2">Dataset Management</h3>
+        <p class="text-sm text-gray-400">
+          Review, organize, and manage captured images for training
+        </p>
+      </a>
+
+      <a href="/training" class="group bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl p-6 hover:border-[#2a2a2a] hover:bg-[#141414] transition-all text-left">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-lg flex items-center justify-center mb-4">
+          <i data-lucide="brain" class="w-6 h-6 text-blue-400"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-2">Model Training</h3>
+        <p class="text-sm text-gray-400">
+          Train AI models on your product dataset for automated inspection
+        </p>
+      </a>
+
+      <a href="/inspection" class="group bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl p-6 hover:border-[#2a2a2a] hover:bg-[#141414] transition-all text-left">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-lg flex items-center justify-center mb-4">
+          <i data-lucide="scan-line" class="w-6 h-6 text-blue-400"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-2">Automated Inspection</h3>
+        <p class="text-sm text-gray-400">
+          Real-time quality control with AI-powered defect detection
+        </p>
+      </a>
+
+    </div>
+
+    <!-- ===================== -->
+    <!-- SYSTEM STATUS -->
+    <!-- ===================== -->
+    <div id="system-status" class="bg-[#0b0b0b] border border-[#1f1f1f] rounded-xl p-8">
+      <h2 class="text-2xl font-bold text-white mb-6">
+        System Status
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Camera -->
+        <div class="flex items-center gap-4 bg-black rounded-lg p-4 border border-[#1f1f1f]">
+          <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
+            <i data-lucide="camera" class="w-5 h-5 text-green-400"></i>
+          </div>
+          <div>
+            <p class="text-sm text-gray-400">Camera Status</p>
+            <p class="text-lg font-semibold text-green-400">Connected</p>
+          </div>
+        </div>
+
+        <!-- Backend -->
+        <div class="flex items-center gap-4 bg-black rounded-lg p-4 border border-[#1f1f1f]">
+          <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
+            <i data-lucide="wifi" class="w-5 h-5 text-green-400"></i>
+          </div>
+          <div>
+            <p class="text-sm text-gray-400">Backend Connectivity</p>
+            <p class="text-lg font-semibold text-green-400">Online</p>
+          </div>
+        </div>
+
+        <!-- Model -->
+        <div class="flex items-center gap-4 bg-black rounded-lg p-4 border border-[#1f1f1f]">
+          <div class="w-10 h-10 rounded-lg {{ 'bg-green-500/20' if model_ready else 'bg-yellow-500/20' }} flex items-center justify-center">
+            <i data-lucide="brain"
+               class="w-5 h-5 {{ 'text-green-400' if model_ready else 'text-yellow-400' }}"></i>
+          </div>
+          <div>
+            <p class="text-sm text-gray-400">Model Status</p>
+            <p class="text-lg font-semibold {{ 'text-green-400' if model_ready else 'text-yellow-400' }}">
+              {{ 'Ready' if model_ready else 'Not Trained' }}
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
