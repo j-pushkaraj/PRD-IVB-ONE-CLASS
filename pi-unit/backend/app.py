@@ -68,7 +68,12 @@ CORS(app) # Enable CORS for all routes
 # Initialize ML Engine
 detector = AnomalyDetector()
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models/model.pkl")
-detector.load_model(MODEL_PATH)
+
+if os.path.exists(MODEL_PATH):
+    detector.load_model(MODEL_PATH)
+else:
+    print(f"[INFO] No model found at {MODEL_PATH}. Waiting for first sync from Laptop.")
+
 
 # --------------------------------------------------
 # Paths
