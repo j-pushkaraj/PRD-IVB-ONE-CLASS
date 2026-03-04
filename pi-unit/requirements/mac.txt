@@ -7,3 +7,5 @@ torchvision
 psutil
 Flask-Cors
 Pillow
+scikit-learn
+scipy

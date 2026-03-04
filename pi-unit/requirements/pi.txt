@@ -9,3 +9,5 @@ psutil
 Flask-Cors
 Pillow
 Gunicorn
+scikit-learn
+scipy
