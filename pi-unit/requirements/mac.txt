@@ -7,5 +7,12 @@ torchvision
 psutil
 Flask-Cors
 Pillow
+<<<<<<< HEAD
+<<<<<<<< HEAD:pi-unit/requirements/mac.txt
 scikit-learn
 scipy
+========
+Gunicorn
+>>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files):pi-unit/requirements/pi.txt
+=======
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)

@@ -25,6 +25,7 @@ By default, the system works on a Local Area Network (LAN). To connect a **Pi in
    - **On the Pi UI:** When transferring images or syncing models, use the **Tailscale IP** of the laptop instead of the local `192.168.x.x` address.
    - The system will naturally route the traffic through the secure tunnel.
 
+<<<<<<< HEAD
 ⚡ **Optimization for Slow Connections (Relay Mode):**
 If Tailscale is in Relay Mode (DERP), transfers will be very slow (1-2 Mbps).
 - In the Laptop UI, the **timeout is set to 10 minutes** to allow these slow transfers to complete.
@@ -54,6 +55,8 @@ scp laptop-unit/models/model.pkl <USERNAME>@<PI_IP>:~/IVB/IVB-Project/pi-unit/ba
 - **Why it's better:** These methods use SSH compression, can resume interrupted transfers, and are 10x faster than web-based uploads over slow relay networks.
 - **Note:** If you use `rsync` or `scp`, you **do not** need to click "Push Model" in the web dashboard.
 
+=======
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
 ---
 
 ## 🍓 2. Raspberry Pi Hardware Parity

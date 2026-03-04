@@ -179,7 +179,10 @@ import {
 } from "lucide-react";
 
 import { API_BASE } from "../config";
+<<<<<<< HEAD
 
+=======
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
 export default function Camera() {
   const navigate = useNavigate();
 
@@ -187,7 +190,11 @@ export default function Camera() {
   const [captureCount, setCaptureCount] = useState(0);
   const [cameraActive, setCameraActive] = useState(false);
   const [lastCapturedUrl, setLastCapturedUrl] = useState(null);
+<<<<<<< HEAD
   const [feedTimestamp, setFeedTimestamp] = useState(() => Date.now());
+=======
+  const [feedTimestamp, setFeedTimestamp] = useState(Date.now());
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
 
   // 🔁 Fetch image count every second
   useEffect(() => {
@@ -264,6 +271,10 @@ export default function Camera() {
   // 🔁 Auto Capture Toggle
   // 🚀 Toggle Auto Capture
   const toggleAutoCapture = async () => {
+<<<<<<< HEAD
+=======
+    const newState = !isAutoCapture;
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
     try {
       const res = await fetch(`${API_BASE}/toggle_auto_capture`, {
         method: "POST"

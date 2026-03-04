@@ -68,12 +68,16 @@ CORS(app) # Enable CORS for all routes
 # Initialize ML Engine
 detector = AnomalyDetector()
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models/model.pkl")
+<<<<<<< HEAD
 
 if os.path.exists(MODEL_PATH):
     detector.load_model(MODEL_PATH)
 else:
     print(f"[INFO] No model found at {MODEL_PATH}. Waiting for first sync from Laptop.")
 
+=======
+detector.load_model(MODEL_PATH)
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
 
 # --------------------------------------------------
 # Paths
@@ -235,6 +239,7 @@ def snapshot():
 def health_check():
     return jsonify({"status": "Backend running"})
 
+<<<<<<< HEAD
 def get_system_stats():
     """Helper to get CPU, Memory and Temp without heavy dependencies."""
     import os
@@ -271,6 +276,8 @@ def get_system_stats():
 def system_stats_route():
     return jsonify(get_system_stats())
 
+=======
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
 @app.route("/api/status")
 def api_status():
     """Combined health check for frontend."""
@@ -502,13 +509,17 @@ def upload_to_laptop():
 
 @app.route("/receive_model", methods=["POST"])
 def receive_model():
+<<<<<<< HEAD
     print(f"[INFO] Incoming model transfer request started from: {request.remote_addr}...")
+=======
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
     if 'model' not in request.files:
         return jsonify({"error": "No model file"}), 400
         
     file = request.files['model']
     file.save(MODEL_PATH)
     
+<<<<<<< HEAD
     print(f"[INFO] Model file saved to {MODEL_PATH}. Reloading detector in background...")
     
     # Reload detector in a background thread to prevent timeout
@@ -522,6 +533,17 @@ def receive_model():
     threading.Thread(target=reload_task).start()
     
     return jsonify({"message": "Model received and saving initiated. Reloading in background."})
+=======
+    print(f"[INFO] Model file saved to {MODEL_PATH}. Reloading detector...")
+    
+    try:
+        # Reload detector immediately
+        detector.load_model(MODEL_PATH)
+        return jsonify({"message": "Model received and reloaded successfully"})
+    except Exception as e:
+        print(f"[ERROR] Failed to reload model: {e}")
+        return jsonify({"error": f"Model saved but reload failed: {str(e)}"}), 500
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
 
 
 @app.route("/check_model_status", methods=["GET"])
@@ -541,12 +563,17 @@ def sync_model():
     server_url = f"http://{laptop_ip}:5001/download_model"
     
     try:
+<<<<<<< HEAD
         response = requests.get(server_url, timeout=120)
+=======
+        response = requests.get(server_url, timeout=30)
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
         if response.status_code == 200:
             os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
             with open(MODEL_PATH, "wb") as f:
                 f.write(response.content)
             
+<<<<<<< HEAD
             print("[INFO] Model synced from laptop. Reloading detector in background...")
             
             # Reload in background
@@ -555,6 +582,11 @@ def sync_model():
             threading.Thread(target=reload_task).start()
             
             return jsonify({"success": True, "message": "Model downloaded and reload started."})
+=======
+            # Reload detector
+            detector.load_model(MODEL_PATH)
+            return jsonify({"message": "Model synced successfully"})
+>>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
         else:
             return jsonify({"error": f"Server error: {response.status_code}"}), 500
     except Exception as e:
