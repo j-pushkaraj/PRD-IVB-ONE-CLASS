@@ -502,6 +502,7 @@ def upload_to_laptop():
 
 @app.route("/receive_model", methods=["POST"])
 def receive_model():
+    print(f"[INFO] Incoming model transfer request started from: {request.remote_addr}...")
     if 'model' not in request.files:
         return jsonify({"error": "No model file"}), 400
         
