@@ -500,7 +500,7 @@ def sync_model():
     server_url = f"http://{laptop_ip}:5001/download_model"
     
     try:
-        response = requests.get(server_url, timeout=30)
+        response = requests.get(server_url, timeout=120)
         if response.status_code == 200:
             os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
             with open(MODEL_PATH, "wb") as f:

@@ -219,7 +219,7 @@ def push_model():
         print(f"[INFO] Pushing model to Pi at {pi_url}...")
         with open(model_path, 'rb') as f:
             files = {'model': f}
-            res = requests.post(pi_url, files=files, timeout=30)
+            res = requests.post(pi_url, files=files, timeout=120)
 
         
         if res.status_code == 200:
