@@ -25,6 +25,25 @@ By default, the system works on a Local Area Network (LAN). To connect a **Pi in
    - **On the Pi UI:** When transferring images or syncing models, use the **Tailscale IP** of the laptop instead of the local `192.168.x.x` address.
    - The system will naturally route the traffic through the secure tunnel.
 
+⚡ **Optimization for Slow Connections (Relay Mode):**
+If Tailscale is in Relay Mode (DERP), transfers will be very slow (1-2 Mbps).
+- In the Laptop UI, the **timeout is set to 10 minutes** to allow these slow transfers to complete.
+- The Pi backend will print `[INFO] Incoming model transfer request started...` as soon as the data begins arriving. Check the Pi terminal to confirm the link is active.
+
+---
+
+## 🚀 2. High-Speed Model Transfer (The "Pro" Way)
+
+If the web-based "Push Model" is too slow or times out, use **rsync** over SSH. This is the fastest and most reliable method for large `model.pkl` files (often 100MB+).
+
+### Using rsync:
+Run this command from your **Laptop Terminal** (inside the `IVB-Project` folder):
+```bash
+rsync -avz --progress laptop-unit/models/model.pkl innoai@<PI_IP>:~/IVB/IVB-Project/pi-unit/backend/models/
+```
+- **Replace `<PI_IP>`** with your Pi's Tailscale or local IP.
+- **Why it's better:** It uses SSH compression, can resume interrupted transfers, and handles slow relay networks much more efficiently than HTTP.
+
 ---
 
 ## 🍓 2. Raspberry Pi Hardware Parity
