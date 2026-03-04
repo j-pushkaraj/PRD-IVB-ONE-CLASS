@@ -1,4 +1,5 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_from_directory
+
 import os
 import threading
 import time
@@ -189,7 +190,13 @@ def test_model():
         return jsonify(result)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
+@app.route('/download_model', methods=['GET'])
+def download_model():
+    """Endpoint for Pi to pull the trained model."""
+    print(f"[INFO] Received download_model request from: {request.remote_addr}")
+    model_path = os.path.join(MODEL_FOLDER, 'model.pkl')
+    if not os.path.exists(model_path):
+         return jsonify({"error": "No model found on laptop"}), 404
     return send_from_directory(MODEL_FOLDER, 'model.pkl', as_attachment=True)
 
 @app.route('/push_model', methods=['POST'])
