@@ -36,13 +36,22 @@ If Tailscale is in Relay Mode (DERP), transfers will be very slow (1-2 Mbps).
 
 If the web-based "Push Model" is too slow or times out, use **rsync** over SSH. This is the fastest and most reliable method for large `model.pkl` files (often 100MB+).
 
-### Using rsync:
+### Using rsync (macOS/Linux):
 Run this command from your **Laptop Terminal** (inside the `IVB-Project` folder):
 ```bash
 rsync -avz --progress laptop-unit/models/model.pkl innoai@<PI_IP>:~/IVB/IVB-Project/pi-unit/backend/models/
 ```
+
+### Using scp (Windows Native):
+Windows has `scp` built-in to PowerShell and Command Prompt. Use this if you don't have `rsync`:
+```powershell
+scp laptop-unit/models/model.pkl innoai@<PI_IP>:~/IVB/IVB-Project/pi-unit/backend/models/
+```
+
+- **Execution Directory:** Always run these commands from the root `IVB-Project` (or `PRD-IVB`) folder.
 - **Replace `<PI_IP>`** with your Pi's Tailscale or local IP.
-- **Why it's better:** It uses SSH compression, can resume interrupted transfers, and handles slow relay networks much more efficiently than HTTP.
+- **Why it's better:** These methods use SSH compression, can resume interrupted transfers, and are 10x faster than web-based uploads over slow relay networks.
+- **Note:** If you use `rsync` or `scp`, you **do not** need to click "Push Model" in the web dashboard.
 
 ---
 
