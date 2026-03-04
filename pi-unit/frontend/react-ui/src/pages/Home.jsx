@@ -13,11 +13,28 @@ import { API_BASE } from '../config'
 export default function Home() {
   const navigate = useNavigate()
 
+  const [sysStats, setSysStats] = useState({ cpu: 0, memory: 0, temp: 0 })
   const [status, setStatus] = useState({
     backend: 'Checking...',
     camera: 'Unknown',
     model: 'Not Trained'
   })
+
+  // 📈 Real-time System Monitoring
+  useEffect(() => {
+    const poll = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/system_stats`)
+        const data = await res.json()
+        setSysStats(data)
+      } catch (e) {
+        console.error("Stats poll failed", e)
+      }
+    }
+    const interval = setInterval(poll, 2000)
+    poll()
+    return () => clearInterval(interval)
+  }, [])
 
   // 🔁 Backend health check
   useEffect(() => {
@@ -142,10 +159,61 @@ export default function Home() {
         <div id="system-status" className="bg-[#0b0b0b] border border-[#1f1f1f] rounded-xl p-8">
           <h2 className="text-2xl font-bold mb-6">System Status</h2>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
             <StatusCard icon={Camera} label="Camera" value={status.camera} />
             <StatusCard icon={Wifi} label="Backend" value={status.backend} />
             <StatusCard icon={Brain} label="Model" value={status.model} />
+          </div>
+
+          <div className="border-t border-[#1f1f1f] pt-8 mt-8">
+            <h3 className="text-lg font-semibold mb-6 flex items-center gap-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
+              Real-time Resource Monitor
+            </h3>
+
+            <div className="grid md:grid-cols-3 gap-8">
+              {/* CPU */}
+              <div>
+                <div className="flex justify-between text-sm mb-2">
+                  <span className="text-gray-400">CPU Usage</span>
+                  <span className={`${sysStats.cpu > 80 ? 'text-red-400' : 'text-blue-400'} font-mono`}>{sysStats.cpu}%</span>
+                </div>
+                <div className="w-full h-2 bg-[#1a1a1a] rounded-full overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-500 rounded-full ${sysStats.cpu > 80 ? 'bg-red-500' : 'bg-blue-500'}`}
+                    style={{ width: `${sysStats.cpu}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Memory */}
+              <div>
+                <div className="flex justify-between text-sm mb-2">
+                  <span className="text-gray-400">Memory Usage</span>
+                  <span className="text-cyan-400 font-mono">{sysStats.memory}%</span>
+                </div>
+                <div className="w-full h-2 bg-[#1a1a1a] rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-cyan-500 transition-all duration-500 rounded-full"
+                    style={{ width: `${sysStats.memory}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Temp */}
+              <div>
+                <div className="flex justify-between text-sm mb-2">
+                  <span className="text-gray-400">Core Temp</span>
+                  <span className={`${sysStats.temp > 70 ? 'text-orange-400' : 'text-green-400'} font-mono`}>{sysStats.temp}°C</span>
+                </div>
+                <div className="w-full h-2 bg-[#1a1a1a] rounded-full overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-500 rounded-full ${sysStats.temp > 70 ? 'bg-orange-500' : 'bg-green-500'}`}
+                    style={{ width: `${Math.min(100, (sysStats.temp / 100) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 

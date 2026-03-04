@@ -235,6 +235,42 @@ def snapshot():
 def health_check():
     return jsonify({"status": "Backend running"})
 
+def get_system_stats():
+    """Helper to get CPU, Memory and Temp without heavy dependencies."""
+    import os
+    # CPU Load (1 min average)
+    try:
+        load = os.getloadavg()[0]
+        # Normalize to 0-100 (assuming 4 cores for Pi 5)
+        cpu = min(100, (load / 4) * 100)
+    except:
+        cpu = 0
+
+    # Memory
+    try:
+        with open('/proc/meminfo', 'r') as f:
+            lines = f.readlines()
+        total = int(lines[0].split()[1])
+        free = int(lines[1].split()[1])
+        mem = ((total - free) / total) * 100
+    except:
+        mem = 0
+
+    # Temp (Pi Specific)
+    temp = 0
+    try:
+        if os.path.exists('/sys/class/thermal/thermal_zone0/temp'):
+             with open('/sys/class/thermal/thermal_zone0/temp', 'r') as f:
+                 temp = int(f.read()) / 1000
+    except:
+        pass
+
+    return {"cpu": round(cpu, 1), "memory": round(mem, 1), "temp": round(temp, 1)}
+
+@app.route("/api/system_stats")
+def system_stats_route():
+    return jsonify(get_system_stats())
+
 @app.route("/api/status")
 def api_status():
     """Combined health check for frontend."""
