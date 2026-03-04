@@ -472,15 +472,19 @@ def receive_model():
     file = request.files['model']
     file.save(MODEL_PATH)
     
-    print(f"[INFO] Model file saved to {MODEL_PATH}. Reloading detector...")
+    print(f"[INFO] Model file saved to {MODEL_PATH}. Reloading detector in background...")
     
-    try:
-        # Reload detector immediately
-        detector.load_model(MODEL_PATH)
-        return jsonify({"message": "Model received and reloaded successfully"})
-    except Exception as e:
-        print(f"[ERROR] Failed to reload model: {e}")
-        return jsonify({"error": f"Model saved but reload failed: {str(e)}"}), 500
+    # Reload detector in a background thread to prevent timeout
+    def reload_task():
+        try:
+            detector.load_model(MODEL_PATH)
+            print("[INFO] Model reloaded successfully in background.")
+        except Exception as e:
+            print(f"[ERROR] Background model reload failed: {e}")
+
+    threading.Thread(target=reload_task).start()
+    
+    return jsonify({"message": "Model received and saving initiated. Reloading in background."})
 
 
 @app.route("/check_model_status", methods=["GET"])
@@ -506,9 +510,14 @@ def sync_model():
             with open(MODEL_PATH, "wb") as f:
                 f.write(response.content)
             
-            # Reload detector
-            detector.load_model(MODEL_PATH)
-            return jsonify({"message": "Model synced successfully"})
+            print("[INFO] Model synced from laptop. Reloading detector in background...")
+            
+            # Reload in background
+            def reload_task():
+                detector.load_model(MODEL_PATH)
+            threading.Thread(target=reload_task).start()
+            
+            return jsonify({"success": True, "message": "Model downloaded and reload started."})
         else:
             return jsonify({"error": f"Server error: {response.status_code}"}), 500
     except Exception as e:
