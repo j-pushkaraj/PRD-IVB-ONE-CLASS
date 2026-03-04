@@ -39,17 +39,18 @@ If the web-based "Push Model" is too slow or times out, use **rsync** over SSH. 
 ### Using rsync (macOS/Linux):
 Run this command from your **Laptop Terminal** (inside the `IVB-Project` folder):
 ```bash
-rsync -avz --progress laptop-unit/models/model.pkl innoai@<PI_IP>:~/IVB/IVB-Project/pi-unit/backend/models/
+rsync -avz --progress laptop-unit/models/model.pkl <USERNAME>@<PI_IP>:~/IVB/IVB-Project/pi-unit/backend/models/
 ```
 
 ### Using scp (Windows Native):
 Windows has `scp` built-in to PowerShell and Command Prompt. Use this if you don't have `rsync`:
 ```powershell
-scp laptop-unit/models/model.pkl innoai@<PI_IP>:~/IVB/IVB-Project/pi-unit/backend/models/
+scp laptop-unit/models/model.pkl <USERNAME>@<PI_IP>:~/IVB/IVB-Project/pi-unit/backend/models/
 ```
 
+- **Replace `<USERNAME>`:** The username of your Raspberry Pi (run `whoami` on the Pi to find it. It is likely `innoai` or `pi`).
+- **Replace `<PI_IP>`:** Your Pi's Tailscale or local IP.
 - **Execution Directory:** Always run these commands from the root `IVB-Project` (or `PRD-IVB`) folder.
-- **Replace `<PI_IP>`** with your Pi's Tailscale or local IP.
 - **Why it's better:** These methods use SSH compression, can resume interrupted transfers, and are 10x faster than web-based uploads over slow relay networks.
 - **Note:** If you use `rsync` or `scp`, you **do not** need to click "Push Model" in the web dashboard.
 
