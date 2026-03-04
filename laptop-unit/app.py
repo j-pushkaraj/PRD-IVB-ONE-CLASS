@@ -202,19 +202,25 @@ def download_model():
 @app.route('/push_model', methods=['POST'])
 def push_model():
     global last_pi_ip
-    if not last_pi_ip:
-        return jsonify({"success": False, "error": "No remote unit (Pi) has connected yet."}), 400
+    
+    # Allow manual override from frontend
+    data = request.json or {}
+    pi_ip = data.get('pi_ip') or last_pi_ip
+    
+    if not pi_ip or pi_ip == '127.0.0.1':
+        return jsonify({"success": False, "error": "No valid Pi IP detected. Please enter it manually."}), 400
     
     model_path = os.path.join(MODEL_FOLDER, 'model.pkl')
     if not os.path.exists(model_path):
         return jsonify({"success": False, "error": "No trained model found on laptop."}), 404
     
     try:
-        pi_url = f"http://{last_pi_ip}:5003/receive_model"
+        pi_url = f"http://{pi_ip}:5003/receive_model"
         print(f"[INFO] Pushing model to Pi at {pi_url}...")
         with open(model_path, 'rb') as f:
             files = {'model': f}
             res = requests.post(pi_url, files=files, timeout=30)
+
         
         if res.status_code == 200:
             print(f"[SUCCESS] Model pushed successfully to {last_pi_ip}")

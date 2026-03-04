@@ -113,6 +113,11 @@
                         <p class="text-sm text-gray-500">Push the latest trained model directly to your remote Pi unit.</p>
                     </div>
                     <div class="flex flex-col items-end gap-2">
+                        <div class="flex items-center gap-2 mb-2">
+                            <label class="text-xs text-gray-500 font-medium">Pi IP:</label>
+                            <input type="text" id="pi-ip-input" placeholder="e.g. 100.x.x.x" 
+                                class="text-xs border border-gray-200 rounded px-2 py-1 focus:ring-1 focus:ring-green-500 outline-none w-32" />
+                        </div>
                         <button id="push-btn"
                             class="bg-green-600 text-white font-medium py-2 px-6 rounded-lg hover:bg-green-700 transition shadow-sm text-sm disabled:bg-gray-400">
                             Push Model to Pi
@@ -294,7 +299,12 @@
             pushStatus.className = "text-xs text-blue-500 font-medium";
 
             try {
-                const res = await fetch('/push_model', { method: 'POST' });
+                const piIp = document.getElementById('pi-ip-input').value;
+                const res = await fetch('/push_model', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pi_ip: piIp })
+                });
                 const data = await res.json();
 
                 if (data.success) {
