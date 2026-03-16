@@ -204,32 +204,50 @@ def auto_capture_loop():
 # --------------------------------------------------
 # Video stream replaced with stateless Snapshot
 # --------------------------------------------------
+last_frame_bytes = None
+last_frame_time = 0
+
 @app.route("/snapshot")
 def snapshot():
     """Returns a single annotated JPEG frame per HTTP GET request."""
+    global last_frame_bytes, last_frame_time
+    
     # Ensure camera is alive
     if picam is None:
         return Response(status=503)
         
+    # Rate limit: max 10 FPS (100ms) even if lock is free
+    now = time.time()
+    if now - last_frame_time < 0.1 and last_frame_bytes:
+        return Response(last_frame_bytes, mimetype="image/jpeg")
+        
+    acquired = lock.acquire(blocking=False)
+    if not acquired:
+        if last_frame_bytes:
+            return Response(last_frame_bytes, mimetype="image/jpeg")
+        return Response(status=503)
+
     try:
-        with lock:
-            cam = get_camera()
-            if cam is None:
-                return Response(status=503)
-            frame = cam.capture_array()
-            
+        cam = get_camera()
+        if cam is None:
+            return Response(status=503)
+        frame = cam.capture_array()
+        
         # Fast conversion to BGR for JPEG encoding
         frame_bgr = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
         _, buffer = cv2.imencode(".jpg", frame_bgr)
-        frame_bytes = buffer.tobytes()
+        last_frame_bytes = buffer.tobytes()
+        last_frame_time = time.time()
 
         return Response(
-            frame_bytes,
+            last_frame_bytes,
             mimetype="image/jpeg"
         )
     except Exception as e:
         print(f"[ERROR] Snapshot failed: {e}")
         return Response(status=500)
+    finally:
+        lock.release()
 
 # --------------------------------------------------
 # API ROUTES

@@ -83,7 +83,7 @@ export default function Inspection() {
     if (cameraActive) {
       interval = setInterval(() => {
         setFeedTimestamp(Date.now());
-      }, 100);
+      }, 250);
     } else {
       clearInterval(interval);
     }

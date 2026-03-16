@@ -243,7 +243,7 @@ export default function Camera() {
     if (cameraActive) {
       interval = setInterval(() => {
         setFeedTimestamp(Date.now());
-      }, 100); // Poll at 10 FPS (every 100ms)
+      }, 250); // Poll at 4 FPS (every 250ms)
     } else {
       clearInterval(interval);
     }

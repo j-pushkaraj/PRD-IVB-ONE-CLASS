@@ -207,7 +207,7 @@ def push_model():
     data = request.json or {}
     pi_ip = data.get('pi_ip') or last_pi_ip
     
-    if not pi_ip or pi_ip == '127.0.0.1':
+    if not pi_ip:
         return jsonify({"success": False, "error": "No valid Pi IP detected. Please enter it manually."}), 400
     
     model_path = os.path.join(MODEL_FOLDER, 'model.pkl')
