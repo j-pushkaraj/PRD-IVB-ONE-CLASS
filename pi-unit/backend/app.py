@@ -53,6 +53,7 @@ class MockCamera:
     def stop(self):
         if self.is_opened:
             self.cap.release()
+            cv2.destroyAllWindows()
     def close(self): pass
     def start(self): pass
     def configure(self, *args, **kwargs): pass
@@ -136,7 +137,8 @@ def stop_camera_internal():
                 picam.stop()
                 if hasattr(picam, 'close'):
                     picam.close()
-                print("[INFO] Camera hardware released successfully.")
+                cv2.destroyAllWindows()
+                print("[INFO] Camera hardware released and windows destroyed.")
             except Exception as e:
                 print(f"[ERROR] Failed to release hardware: {e}")
             finally:
