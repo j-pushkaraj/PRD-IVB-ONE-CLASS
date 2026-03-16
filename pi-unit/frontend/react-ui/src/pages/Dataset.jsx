@@ -11,10 +11,6 @@ import {
   Send,
   Loader2,
   Download,
-<<<<<<< HEAD
-=======
-  ChevronRight,
->>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
   Wifi
 } from 'lucide-react'
 import { API_BASE } from '../config'
@@ -24,34 +20,18 @@ export default function Dataset() {
 
   const [images, setImages] = useState([]);
   const [selected, setSelected] = useState(new Set());
-<<<<<<< HEAD
   const [progress, setProgress] = useState(0);
   const [refreshTimestamp, setRefreshTimestamp] = useState(() => Date.now());
-=======
-  const [isUploading, setIsUploading] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [refreshTimestamp, setRefreshTimestamp] = useState(Date.now());
->>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
 
   // Upload Workflow State
   const [showUploadModal, setShowUploadModal] = useState(false)
   const [laptopIp, setLaptopIp] = useState(localStorage.getItem('laptop_ip') || '10.127.54.10')
   const [uploadStatus, setUploadStatus] = useState('idle') // idle, transferring, waiting, received, syncing
-<<<<<<< HEAD
-=======
-  // progress is now declared above
-  const [retrievalError, setRetrievalError] = useState(null)
->>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
 
   // Fetch image list from backend
   const fetchImages = () => {
     console.log(`[DEBUG] Fetching images from: ${API_BASE}/dataset-list`);
-<<<<<<< HEAD
     setRefreshTimestamp(() => Date.now()); // Update timestamp to bust cache ONCE per fetch
-=======
-    setRefreshTimestamp(Date.now()); // Update timestamp to bust cache ONCE per fetch
->>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
     fetch(`${API_BASE}/dataset-list`)
       .then(res => res.json())
       .then(data => {
@@ -65,10 +45,7 @@ export default function Dataset() {
   }
 
   useEffect(() => {
-<<<<<<< HEAD
     // eslint-disable-next-line react-hooks/set-state-in-effect
-=======
->>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
     fetchImages()
   }, [])
 
@@ -161,10 +138,6 @@ export default function Dataset() {
 
   const handleSyncModel = async () => {
     setUploadStatus('syncing')
-<<<<<<< HEAD
-=======
-    setRetrievalError(null)
->>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
     try {
       const response = await fetch(`${API_BASE}/sync_model`, {
         method: 'POST',
@@ -175,12 +148,7 @@ export default function Dataset() {
         setUploadStatus('received')
         alert("Model synced successfully!")
       } else {
-<<<<<<< HEAD
         alert("Sync failed.")
-=======
-        const err = await response.json()
-        setRetrievalError(err.error || "Failed to sync")
->>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
         setUploadStatus('waiting')
       }
     } catch (e) {
@@ -346,7 +314,6 @@ export default function Dataset() {
                 </div>
               )}
 
-<<<<<<< HEAD
               {/* STATUS: WAITING FOR MODEL */}
               {(uploadStatus === 'waiting' || uploadStatus === 'received' || uploadStatus === 'syncing') && (
                 <div className="flex justify-between items-center">
@@ -354,17 +321,6 @@ export default function Dataset() {
                     <h3 className={`text-xl font-semibold mb-2 flex items-center gap-2 ${uploadStatus === 'received' ? 'text-green-500' : 'text-yellow-500'}`}>
                       {(uploadStatus === 'received') ? <CheckSquare className="w-5 h-5" /> : <Loader2 className="w-5 h-5 animate-spin" />}
                       {uploadStatus === 'received' ? "Model Ready" : uploadStatus === 'syncing' ? "Syncing Model..." : "Waiting for Model"}
-=======
-              {/* STATUS: WAITING FOR MODEL or RETRIEVING OR ERROR */}
-              {(uploadStatus === 'waiting' || uploadStatus === 'received' || uploadStatus === 'syncing') && (
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h3 className={`text-xl font-semibold mb-2 flex items-center gap-2 ${uploadStatus === 'received' ? 'text-green-500' :
-                      uploadStatus === 'syncing' ? 'text-blue-500' : 'text-yellow-500'
-                      }`}>
-                      {uploadStatus === 'received' ? <CheckSquare className="w-5 h-5" /> : <Loader2 className="w-5 h-5 animate-spin" />}
-                      {uploadStatus === 'received' ? "Model Ready" : uploadStatus === 'syncing' ? "Syncing Model..." : "Training in Progress..."}
->>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
                     </h3>
                     <p className="text-gray-400">
                       {uploadStatus === 'received'
@@ -379,11 +335,7 @@ export default function Dataset() {
                     {uploadStatus === 'waiting' && (
                       <button
                         onClick={handleSyncModel}
-<<<<<<< HEAD
                         className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-all flex items-center gap-2"
-=======
-                        className="px-6 py-3 bg-[#1f1f1f] text-white rounded-lg font-semibold hover:bg-[#2a2a2a] transition-all flex items-center gap-2 border border-[#333]"
->>>>>>> 962559c (Initial push to IVB-Project: merged laptop-unit and staging all files)
                       >
                         <RefreshCw className="w-5 h-5" />
                         Check & Sync
