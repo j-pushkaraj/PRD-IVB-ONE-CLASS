@@ -1,46 +1,50 @@
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=soft&color=0:090a0f,55:111827,100:1e293b&height=175&section=header&text=PRD-IVB%20One-Class&fontSize=38&fontColor=f8fafc&fontAlignY=42&desc=PaDiM%20Anomaly%20Detection%20and%20MiDaS%20Depth%20Inspection%20Studio&descColor=94a3b8&descAlignY=66&descSize=15&animation=fadeIn" width="100%" alt="PRD-IVB-ONE-CLASS Banner" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:1e1b4b,50:6366f1,100:06b6d4&height=210&section=header&text=PRD-IVB%20One-Class&fontSize=42&fontColor=ffffff&fontAlignY=38&desc=PaDiM%20Anomaly%20Detection%20and%20MiDaS%20Depth%20Inspection%20Studio&descAlignY=60&descSize=16&animation=fadeIn" width="100%" alt="PRD-IVB-ONE-CLASS Banner" />
+  <p>
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=16&duration=3000&pause=1000&color=818CF8&center=true&vCenter=true&width=760&height=34&lines=PaDiM+Multi-Scale+ResNet18+PCA+and+Mahalanobis+Anomaly+Maps;Intel+MiDaS+Monocular+Depth+Estimation+and+MAGMA+Overlays;OpenCV+Contour+Defect+Localization+on+Apple+Silicon+MPS" alt="Animated Highlights" />
+  </p>
+
 
   <p>
-    <img src="https://img.shields.io/badge/Python-3.10+-1E293B?logo=python&style=flat-square&labelColor=090A0F&logoColor=E2E8F0" alt="Python" />
-    <img src="https://img.shields.io/badge/PyTorch-ResNet18%20PaDiM-1E293B?logo=pytorch&style=flat-square&labelColor=090A0F&logoColor=E2E8F0" alt="PyTorch" />
-    <img src="https://img.shields.io/badge/MiDaS-Depth%20Estimation-1E293B?logo=intel&style=flat-square&labelColor=090A0F&logoColor=E2E8F0" alt="MiDaS" />
-    <img src="https://img.shields.io/badge/OpenCV-CLAHE%20%2B%20Contours-1E293B?logo=opencv&style=flat-square&labelColor=090A0F&logoColor=E2E8F0" alt="OpenCV" />
-    <img src="https://img.shields.io/badge/Flask-REST%20API-1E293B?logo=flask&style=flat-square&labelColor=090A0F&logoColor=E2E8F0" alt="Flask" />
-    <img src="https://img.shields.io/badge/Tailwind%20CSS-Alpine.js-1E293B?logo=tailwindcss&style=flat-square&labelColor=090A0F&logoColor=E2E8F0" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+    <img src="https://img.shields.io/badge/PyTorch-ResNet18%20PaDiM-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
+    <img src="https://img.shields.io/badge/MiDaS-Depth%20Estimation-7C3AED?style=for-the-badge&logo=intel&logoColor=white" alt="MiDaS" />
+    <img src="https://img.shields.io/badge/OpenCV-CLAHE%20%2B%20Contours-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV" />
+    <img src="https://img.shields.io/badge/Flask-REST%20API-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask" />
+    <img src="https://img.shields.io/badge/Tailwind%20CSS-Alpine.js-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   </p>
 
   <p>
-    <img src="https://img.shields.io/github/stars/j-pushkaraj/PRD-IVB-ONE-CLASS?style=flat-square&labelColor=090A0F&color=1E293B" alt="Stars" />
-    <img src="https://img.shields.io/github/forks/j-pushkaraj/PRD-IVB-ONE-CLASS?style=flat-square&labelColor=090A0F&color=1E293B" alt="Forks" />
-    <img src="https://img.shields.io/github/repo-size/j-pushkaraj/PRD-IVB-ONE-CLASS?style=flat-square&labelColor=090A0F&color=1E293B" alt="Repo Size" />
-    <img src="https://img.shields.io/github/last-commit/j-pushkaraj/PRD-IVB-ONE-CLASS?style=flat-square&labelColor=090A0F&color=1E293B" alt="Last Commit" />
+    <img src="https://img.shields.io/github/stars/j-pushkaraj/PRD-IVB-ONE-CLASS?style=for-the-badge&color=f59e0b&labelColor=0f172a" alt="Stars" />
+    <img src="https://img.shields.io/github/forks/j-pushkaraj/PRD-IVB-ONE-CLASS?style=for-the-badge&color=06b6d4&labelColor=0f172a" alt="Forks" />
+    <img src="https://img.shields.io/github/repo-size/j-pushkaraj/PRD-IVB-ONE-CLASS?style=for-the-badge&color=6366f1&labelColor=0f172a" alt="Repo Size" />
+    <img src="https://img.shields.io/github/last-commit/j-pushkaraj/PRD-IVB-ONE-CLASS?style=for-the-badge&color=10b981&labelColor=0f172a" alt="Last Commit" />
   </p>
 
   <p>
-    <a href="#overview">Overview</a> •
-    <a href="#key-features">Features</a> •
-    <a href="#architecture">Architecture</a> •
-    <a href="#tech-stack">Tech Stack</a> •
-    <a href="#getting-started">Getting Started</a> •
-    <a href="#api-endpoints">API</a> •
-    <a href="#project-structure">Structure</a>
+    <a href="#-overview">Overview</a> •
+    <a href="#-key-features">Features</a> •
+    <a href="#-architecture">Architecture</a> •
+    <a href="#-tech-stack">Tech Stack</a> •
+    <a href="#-getting-started">Getting Started</a> •
+    <a href="#-api-endpoints">API</a> •
+    <a href="#-project-structure">Structure</a>
   </p>
 </div>
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg" width="100%" alt="" />
+  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg?v=3" width="100%" alt="" />
 </div>
 
-## Overview
+## 🎯 Overview
 
 **PRD-IVB-ONE-CLASS** is a one-class visual anomaly detection and spatial defect localization studio built for industrial quality inspection. Trained exclusively on defect-free (**GOOD**) reference images, it extracts multi-scale **ResNet18** patch embeddings (inspired by **PaDiM**), models normal appearance distributions via **StandardScaler + PCA + Mahalanobis covariance**, fuses **Intel MiDaS** monocular depth heatmaps, and draws red OpenCV bounding boxes around localized surface defects through a sleek dark **Flask + Tailwind CSS + Alpine.js** console.
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg" width="100%" alt="" />
+  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg?v=3" width="100%" alt="" />
 </div>
 
-## Key Features
+## ✨ Key Features
 
 | Feature | Engineering Detail |
 | :--- | :--- |
@@ -52,10 +56,10 @@
 | ⚡ **Hardware-Aware Execution** | Automatically utilizes Apple Silicon **MPS** acceleration when available, falling back smoothly to CPU with persistent `one_class_model.pkl` serialization. |
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg" width="100%" alt="" />
+  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg?v=3" width="100%" alt="" />
 </div>
 
-## Architecture
+## 🏗️ Architecture
 
 ```mermaid
 flowchart TD
@@ -76,33 +80,33 @@ flowchart TD
     Contours --> Results
     Results --> UI
 
-    style UI fill:#0f172a,stroke:#64748b,stroke-width:1.5px,color:#f8fafc
-    style ResNet fill:#111827,stroke:#818cf8,stroke-width:1.5px,color:#f8fafc
-    style Stats fill:#1e293b,stroke:#94a3b8,stroke-width:1.5px,color:#f8fafc
-    style MiDaS fill:#0b1120,stroke:#38bdf8,stroke-width:1.5px,color:#f8fafc
-    style Contours fill:#171c2b,stroke:#a5b4fc,stroke-width:1.5px,color:#f8fafc
-    style Results fill:#0f172a,stroke:#64748b,stroke-width:1.5px,color:#f8fafc
+    style UI fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#ffffff
+    style ResNet fill:#312e81,stroke:#6366f1,stroke-width:2px,color:#ffffff
+    style Stats fill:#1e3a8a,stroke:#38bdf8,stroke-width:2px,color:#ffffff
+    style MiDaS fill:#4c1d95,stroke:#a78bfa,stroke-width:2px,color:#ffffff
+    style Contours fill:#7f1d1d,stroke:#f87171,stroke-width:2px,color:#ffffff
+    style Results fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ffffff
 ```
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg" width="100%" alt="" />
+  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg?v=3" width="100%" alt="" />
 </div>
 
-## Tech Stack
+## 🛠️ Tech Stack
 
 | Layer | Technology | Role in Project |
 | :--- | :--- | :--- |
-| **Deep Learning** | ![PyTorch](https://img.shields.io/badge/PyTorch-1E293B?logo=pytorch&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) ![Torchvision](https://img.shields.io/badge/ResNet18-1E293B?logo=pytorch&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) | Multi-scale intermediate feature extraction & Apple MPS/CPU inference |
-| **Depth Vision** | ![MiDaS](https://img.shields.io/badge/Intel_MiDaS-1E293B?logo=intel&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) | Monocular depth map estimation (`MiDaS_small`) |
-| **Image Processing** | ![OpenCV](https://img.shields.io/badge/OpenCV-1E293B?logo=opencv&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) ![Albumentations](https://img.shields.io/badge/Albumentations-1E293B?logo=python&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) | CLAHE contrast normalization, bilateral filtering, 10× augmentation & contour overlays |
-| **Statistics** | ![scikit-learn](https://img.shields.io/badge/scikit--learn-1E293B?logo=scikitlearn&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) ![SciPy](https://img.shields.io/badge/SciPy-1E293B?logo=scipy&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) | `StandardScaler`, PCA dimensionality reduction & Mahalanobis distance scoring |
-| **Backend & UI** | ![Flask](https://img.shields.io/badge/Flask-1E293B?logo=flask&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-1E293B?logo=tailwindcss&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) ![Alpine.js](https://img.shields.io/badge/Alpine.js-1E293B?logo=alpinedotjs&style=flat-square&labelColor=090A0F&logoColor=E2E8F0) | REST API (`port 8000`) & interactive dark inspection dashboard |
+| **Deep Learning** | ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white) ![Torchvision](https://img.shields.io/badge/ResNet18-F97316?style=flat-square&logo=pytorch&logoColor=white) | Multi-scale intermediate feature extraction & Apple MPS/CPU inference |
+| **Depth Vision** | ![MiDaS](https://img.shields.io/badge/Intel_MiDaS-0071C5?style=flat-square&logo=intel&logoColor=white) | Monocular depth map estimation (`MiDaS_small`) |
+| **Image Processing** | ![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white) ![Albumentations](https://img.shields.io/badge/Albumentations-0EA5E9?style=flat-square&logo=python&logoColor=white) | CLAHE contrast normalization, bilateral filtering, 10× augmentation & contour overlays |
+| **Statistics** | ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy-8CAAE6?style=flat-square&logo=scipy&logoColor=white) | `StandardScaler`, PCA dimensionality reduction & Mahalanobis distance scoring |
+| **Backend & UI** | ![Flask](https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white) ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) ![Alpine.js](https://img.shields.io/badge/Alpine.js-8BC0D0?style=flat-square&logo=alpinedotjs&logoColor=black) | REST API (`port 8000`) & interactive dark inspection dashboard |
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg" width="100%" alt="" />
+  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg?v=3" width="100%" alt="" />
 </div>
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 - Python **3.10+**
@@ -137,10 +141,10 @@ python -m unittest discover -s tests
 ```
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg" width="100%" alt="" />
+  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg?v=3" width="100%" alt="" />
 </div>
 
-## API Endpoints
+## 📡 API Endpoints
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
@@ -152,10 +156,10 @@ python -m unittest discover -s tests
 | `GET` | `/results/<filename>` | Serves generated inspection overlays, heatmaps, and depth maps |
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg" width="100%" alt="" />
+  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg?v=3" width="100%" alt="" />
 </div>
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 PRD-IVB-ONE-CLASS/
@@ -177,15 +181,15 @@ PRD-IVB-ONE-CLASS/
 ```
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg" width="100%" alt="" />
+  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/divider.svg?v=3" width="100%" alt="" />
 </div>
 
 <div align="center">
-  <h3>Author</h3>
+  <h3>👨‍💻 Author</h3>
   <p>Crafted with precision by <b>Pushkaraj Joshi</b></p>
   <a href="https://github.com/j-pushkaraj">
-    <img src="https://img.shields.io/badge/GitHub-@j--pushkaraj-1E293B?logo=github&style=flat-square&labelColor=090A0F&logoColor=E2E8F0" alt="GitHub Profile" />
+    <img src="https://img.shields.io/badge/GitHub-@j--pushkaraj-6366F1?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Profile" />
   </a>
-  <p><i>Star this repository if you found it useful!</i></p>
-  <img src="https://raw.githubusercontent.com/j-pushkaraj/j-pushkaraj/main/assets/footer.svg" width="100%" alt="Footer" />
+  <p><i>⭐ Star this repository if you found it useful!</i></p>
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:1e1b4b,50:6366f1,100:06b6d4&height=110&section=footer" width="100%" alt="Footer" />
 </div>
